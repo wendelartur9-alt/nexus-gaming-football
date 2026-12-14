@@ -11,6 +11,10 @@ Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e 
 - Recompensas: vitória = 100 moedas + 50 diamantes; empate = 50 moedas + 25 diamantes; derrota = 25 moedas + 15 diamantes.
 - Mercado com oito jogadores fictícios; renova automaticamente depois de cada partida.
 - Contratação de jogadores usando moedas, com preço conforme raridade e overall.
+- Centro de treinamento com especialidades técnica, física e tática.
+- Treinadores Common (25 diamantes/1 jogador), Rare (50/2 jogadores) e Legendary (100/3 jogadores), selecionando atletas elegíveis aleatoriamente.
+- Evolução limitada a +10 overall por jogador.
+- Campo 2D animado na partida com passe, jogadas laterais, lateral, chute, tiro de meta e escanteio.
 - Estrutura visual de 10 divisões com 30 clubes por divisão.
 - Painel informativo da Champions League com 36 clubes e fase de liga.
 - Carta visual de Lenda; overall das Lendas: 90–99, com desbloqueio planejado após conquistar a Série A.
@@ -28,4 +32,4 @@ Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e 
 Evolução técnica/física/tática, treinadores, calendário e tabela completa da divisão, promoção/rebaixamento, temporadas, taças, medalhas e competições ainda precisam ser implementados.
 
 ## Estado do projeto
-Versão alpha com criação de carreira, simulação básica de partidas e mercado local. Os jogos são simulados por regras simples; não há motor 3D nem partidas em tempo real. A publicação precisa ser habilitada e confirmada nas configurações do GitHub Pages.
+Versão alpha com criação de carreira, simulação de resultados com apresentação animada 2D de jogadas, treinamento de elenco e mercado local. Os jogos são simulados por regras simples; não há motor 3D nem partidas em tempo real. A publicação precisa ser habilitada e confirmada nas configurações do GitHub Pages.
