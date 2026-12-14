@@ -149,12 +149,84 @@ function renderCareer(){
  $("#clubNameHeading").textContent=career.clubName;$("#clubSummaryName").textContent=career.clubName;$("#clubSummaryMeta").textContent="Temporada "+String(career.season).padStart(2,"0")+" · "+divisionName()+" · Capitão: "+career.captain;
  $("#captainBadge").textContent="CAPITÃO ÉPICO · "+career.captain;$("#homeTeamName").textContent=career.clubName;$("#homeCrest").textContent=career.clubName.slice(0,1).toUpperCase();
  $("#roundNumber").textContent=String(career.round).padStart(2,"0");$("#teamPower").textContent=getTeamPower();$("#opponentName").textContent=career.nextOpponent||opponentNames[(career.round-1)%opponentNames.length];$("#opponentPower").textContent=career.opponentPower||62;$("#divisionPill").textContent=divisionName();
- renderSquad();renderHistory();renderMarket();renderLeagueTable();[...divisionTrack.children].forEach((item,index)=>item.classList.toggle("current",index===career.divisionIndex));$("#championsStatus").textContent=career.championsQualified?"VAGA GARANTIDA":"36 CLUBES · 8 JOGOS";$("#championsSummary").textContent=career.championsQualified?"Seu clube garantiu vaga na Champions League.":"Classifique-se entre os 3 primeiros ou conquiste uma vaga de melhor 4º lugar.";$("#legendStatus").textContent=career.legendMarketUnlocked?"LENDAS DESBLOQUEADAS":"DESBLOQUEIO SÉRIE A";
+ renderSquad();renderHistory();renderMarket();renderLeagueTable();updateCompetitionSelect();[...divisionTrack.children].forEach((item,index)=>item.classList.toggle("current",index===career.divisionIndex));$("#championsStatus").textContent=career.championsQualified?"VAGA GARANTIDA":"36 CLUBES · 8 JOGOS";$("#championsSummary").textContent=career.championsQualified?"Seu clube garantiu vaga na Champions League.":"Classifique-se entre os 3 primeiros ou conquiste uma vaga de melhor 4º lugar.";$("#legendStatus").textContent=career.legendMarketUnlocked?"LENDAS DESBLOQUEADAS":"DESBLOQUEIO SÉRIE A";
  if(career.lastMatch){const last=career.lastMatch;const result=$("#matchResult");result.hidden=false;result.className="match-result "+last.outcome;result.innerHTML=`<strong>${last.goalsFor} × ${last.goalsAgainst} · ${last.label}</strong><p>Recompensa: +${last.coins} moedas e +${last.gems} diamantes. Mercado renovado!</p>`;}else{$("#matchResult").hidden=true;}
 }
+
+const tournamentOpponents={
+ champions:["Real Madrid","Manchester City","Bayern München","Paris Saint-Germain","Inter","Barcelona","Arsenal","Benfica","Milan","Dortmund","Atlético Madrid","Porto"],
+ clubWorldCup:["Al-Hilal","Monterrey","Flamengo","Al Ahly","Seattle FC","Urawa Reds","Auckland City"],
+ worldCup:["Argentina","Uruguai","México","França","Japão","Espanha","Portugal"]
+};
+function tournamentState(mode){
+ career.tournaments=career.tournaments||{};
+ const season=career.season;
+ if(mode==="champions"&&(!career.tournaments.champions||career.tournaments.champions.season!==season))career.tournaments.champions={season,played:0,points:0,stage:"league",rank:null,complete:false};
+ if(mode==="clubWorldCup"&&!career.tournaments.clubWorldCup)career.tournaments.clubWorldCup={played:0,stage:"quarterfinal",complete:false};
+ if(mode==="worldCup"&&(!career.tournaments.worldCup||career.tournaments.worldCup.season!==season))career.tournaments.worldCup={season,played:0,points:0,stage:"groups",complete:false};
+ return career.tournaments[mode];
+}
+function modeAvailable(mode){
+ if(!career)return false;
+ if(mode==="league")return true;
+ if(mode==="champions")return !!career.championsQualified&&!tournamentState("champions").complete;
+ if(mode==="clubWorldCup")return !!career.clubWorldCupUnlocked&&!tournamentState("clubWorldCup").complete;
+ if(mode==="worldCup")return career.season%4===0&&!tournamentState("worldCup").complete;
+ return false;
+}
+function stageLabel(mode,state){
+ if(mode==="league")return divisionName();
+ if(mode==="champions")return state.stage==="league"?"FASE DE LIGA "+(state.played+1)+"/8":({playoffs:"PLAYOFF",round16:"OITAVAS",quarterfinal:"QUARTAS",semifinal:"SEMIFINAL",final:"FINAL",champion:"CAMPEÃO",eliminated:"ELIMINADO"}[state.stage]||"CHAMPIONS");
+ if(mode==="clubWorldCup")return ({quarterfinal:"QUARTAS",semifinal:"SEMIFINAL",final:"FINAL",champion:"CAMPEÃO",eliminated:"ELIMINADO"}[state.stage]||"MUNDIAL DE CLUBES");
+ return state.stage==="groups"?"FASE DE GRUPOS "+(state.played+1)+"/3":({round16:"OITAVAS",quarterfinal:"QUARTAS",semifinal:"SEMIFINAL",final:"FINAL",champion:"CAMPEÃO",eliminated:"ELIMINADO"}[state.stage]||"COPA DO MUNDO");
+}
+function modeOpponent(mode){
+ if(mode==="league")return career.nextOpponent;
+ const state=tournamentState(mode),list=tournamentOpponents[mode];
+ if((mode==="champions"&&state.stage==="league")||(mode==="worldCup"&&state.stage==="groups"))return list[state.played%list.length];
+ return ({playoffs:"RB Leipzig",round16:"Liverpool",quarterfinal:"Juventus",semifinal:"Chelsea",final:"Boca Juniors"})[state.stage]||({quarterfinal:"Al Ahly",semifinal:"Flamengo",final:"Real Madrid"})[state.stage]||({round16:"Holanda",quarterfinal:"Inglaterra",semifinal:"Alemanha",final:"Brasil"})[state.stage]||"Rival Internacional";
+}
+function updateCompetitionSelect(){
+ const select=$("#matchCompetition");if(!select)return;
+ if(!career){select.value="league";return;}
+ for(const option of select.options)option.disabled=!modeAvailable(option.value);
+ if(select.selectedOptions[0]?.disabled)select.value="league";
+ refreshMatchModeDisplay();
+}
+function refreshMatchModeDisplay(){
+ if(!career)return;
+ const mode=$("#matchCompetition").value||"league",state=mode==="league"?null:tournamentState(mode);
+ $("#opponentName").textContent=modeOpponent(mode)||career.nextOpponent;
+ $("#roundNumber").textContent=mode==="league"?String(career.round).padStart(2,"0"):stageLabel(mode,state);
+ $("#divisionPill").textContent=mode==="league"?divisionName():mode==="champions"?"CHAMPIONS LEAGUE":mode==="clubWorldCup"?"MUNDIAL DE CLUBES":"COPA DO MUNDO";
+ $("#opponentPower").textContent=mode==="league"?(career.opponentPower||62):75+Math.floor(Math.random()*12);
+ const summary=$("#competitionProgress");
+ if(summary)summary.textContent=mode==="league"?"Campeonato: "+career.round+"/29 rodadas":stageLabel(mode,state)+" · "+(state.played||0)+" partidas disputadas";
+}
+function tournamentWin(won,draw,mode,state){
+ const success=won||(draw&&Math.random()>.5);
+ const paths={champions:{playoffs:"round16",round16:"quarterfinal",quarterfinal:"semifinal",semifinal:"final",final:"champion"},clubWorldCup:{quarterfinal:"semifinal",semifinal:"final",final:"champion"},worldCup:{round16:"quarterfinal",quarterfinal:"semifinal",semifinal:"final",final:"champion"}};
+ if(success){state.stage=paths[mode][state.stage]||"champion";if(state.stage==="champion"){state.complete=true;if(mode==="champions"){career.championsWon=true;career.clubWorldCupUnlocked=true;}if(mode==="clubWorldCup")career.clubWorldCupWon=true;if(mode==="worldCup")career.worldCupWonSeason=career.season;return "CAMPEÃO! "+(mode==="champions"?"Mundial de Clubes desbloqueado.":"");}return "Classificado para "+stageLabel(mode,state)+".";}
+ state.stage="eliminated";state.complete=true;return "Fim da campanha: "+stageLabel(mode,state)+".";
+}
+function recordTournamentMatch(mode,goalsFor,goalsAgainst){
+ const state=tournamentState(mode),win=goalsFor>goalsAgainst,draw=goalsFor===goalsAgainst;
+ if(mode==="champions"&&state.stage==="league"){
+  state.played++;state.points+=win?3:draw?1:0;
+  if(state.played>=8){const rivalPoints=Array.from({length:35},()=>Math.floor(Math.random()*25));state.rank=1+rivalPoints.filter(points=>points>state.points).length;if(state.rank<=8)state.stage="round16";else if(state.rank<=24)state.stage="playoffs";else{state.stage="eliminated";state.complete=true;}return "Champions: "+state.rank+"º lugar na fase de liga. "+stageLabel(mode,state)+".";}
+  return "Champions League: "+state.points+" pontos em "+state.played+"/8 jogos.";
+ }
+ if(mode==="worldCup"&&state.stage==="groups"){
+  state.played++;state.points+=win?3:draw?1:0;
+  if(state.played>=3){if(state.points>=4){state.stage="round16";return "Classificado para as oitavas da Copa do Mundo.";}state.stage="eliminated";state.complete=true;return "Eliminado na fase de grupos da Copa do Mundo.";}
+  return "Copa do Mundo: "+state.points+" pontos em "+state.played+"/3 jogos.";
+ }
+ return tournamentWin(win,draw,mode,state);
+}
+
 function resolveMatch(finalHome,finalAway){
  if(!career)return;
- const opponent=career.nextOpponent||opponentNames[(career.round-1)%opponentNames.length];
+ const mode=game.matchMode||"league";const opponent=modeOpponent(mode)||career.nextOpponent||opponentNames[(career.round-1)%opponentNames.length];
  const ownPower=getTeamPower(),oppPower=career.opponentPower||62,difference=ownPower-oppPower;
  const winChance=Math.max(.22,Math.min(.68,.43+difference*.012)),drawChance=Math.max(.18,Math.min(.30,.27-Math.abs(difference)*.003));
  const roll=Math.random();let outcome,goalsFor,goalsAgainst,label;
@@ -165,9 +237,9 @@ function resolveMatch(finalHome,finalAway){
  const reward={win:{coins:100,gems:50},draw:{coins:50,gems:25},loss:{coins:25,gems:15}}[outcome];
  career.coins+=reward.coins;career.gems+=reward.gems;career.stats.played++;
  career.stats[outcome==="win"?"wins":outcome==="draw"?"draws":"losses"]++;
- const match={opponent,goalsFor,goalsAgainst,outcome,label,coins:reward.coins,gems:reward.gems,round:career.round};
+ const match={opponent,competition:mode,goalsFor,goalsAgainst,outcome,label,coins:reward.coins,gems:reward.gems,round:career.round};
  career.lastMatch=match;career.history.unshift(match);career.history=career.history.slice(0,20);
- const seasonMessage=recordLeagueRound(goalsFor,goalsAgainst);
+ const seasonMessage=mode==="league"?recordLeagueRound(goalsFor,goalsAgainst):recordTournamentMatch(mode,goalsFor,goalsAgainst);
  career.market=createMarket();saveCareer();renderCareer();$("#gameScore").textContent=goalsFor+" — "+goalsAgainst;
  showToast(label+"! "+(seasonMessage?seasonMessage:"Tabela atualizada. Mercado renovado."));
 }
@@ -229,8 +301,8 @@ function tickGame(now){if(!game.active)return;const dt=Math.min((now-game.lastFr
   else if(game.ball.x>.985){const type=game.lastTouch==="home"?"goalKick":"corner";awardSetPiece(type,type==="corner"?"home":"away",.945,type==="goalKick"?.5:game.ball.y<.5?.055:.945);}
  }
  updateGameHud();drawGame();if(game.elapsed>=game.duration)finishInteractiveMatch();else requestAnimationFrame(tickGame);}
-function startInteractiveMatch(){if(!career){showToast("Crie seu clube antes de jogar.");return;}if(game.active)return;resetGame();game.active=true;game.lastFrame=performance.now();$("#gameOverlay").hidden=true;gameMessage("Partida iniciada! Você controla o atleta destacado.");requestAnimationFrame(tickGame);}
-$("#startGame").addEventListener("click",startInteractiveMatch);$("#passButton").addEventListener("click",passBall);$("#shootButton").addEventListener("click",shootBall);
+function startInteractiveMatch(){if(!career){showToast("Crie seu clube antes de jogar.");return;}if(game.active)return;game.matchMode=$("#matchCompetition").value||"league";if(!modeAvailable(game.matchMode)){showToast("Esta competição ainda não está disponível.");return;}resetGame();game.active=true;game.lastFrame=performance.now();$("#gameOverlay").hidden=true;gameMessage("Partida iniciada! Você controla o atleta destacado.");requestAnimationFrame(tickGame);}
+$("#startGame").addEventListener("click",startInteractiveMatch);$("#passButton").addEventListener("click",passBall);$("#shootButton").addEventListener("click",shootBall);$("#matchCompetition").addEventListener("change",refreshMatchModeDisplay);
 document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();game.keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.code==="Space"){e.preventDefault();passBall();}if(e.key.toLowerCase()==="j")shootBall();});
 document.addEventListener("keyup",e=>{game.keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});
 document.querySelectorAll("[data-dir]").forEach(button=>{const dir=button.dataset.dir;button.addEventListener("pointerdown",e=>{e.preventDefault();game.touch[dir]=true;});["pointerup","pointerleave","pointercancel"].forEach(type=>button.addEventListener(type,()=>game.touch[dir]=false));});
