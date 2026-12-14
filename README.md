@@ -1,21 +1,30 @@
 # NEXUS GAMING FOOTBALL
 
-A mobile-first, installable football club management game prototype.
+Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e suporte inicial a PWA.
 
-## Current prototype
-- Responsive club dashboard with a premium dark sports interface.
-- 10 divisions with 30 clubs each (300 clubs total).
-- Champions League qualification: 36 clubs, selected as the top 3 from each division plus the 6 strongest fourth-place finishers.
-- UEFA-inspired 36-club league phase: 8 matches per club; top 8 advance directly to the round of 16; places 9–24 enter playoffs; places 25–36 are eliminated.
-- Original Legend player-card visual direction. Legend overall range remains 90–99, as specified in the original game brief.
-- PWA manifest and service worker for installation and offline shell caching.
-- GitHub Actions workflow for GitHub Pages deployment.
+## Funcionalidades implementadas
+- Interface de carreira responsiva com visual esportivo premium.
+- Criação do clube com nome personalizado.
+- Escolha entre três capitães Épicos fictícios.
+- Elenco inicial de 11 jogadores Common (overall 60–65) e um capitão Épico.
+- Salvamento local da carreira no navegador usando localStorage.
+- Edição do nome do clube e restauração da carreira ao recarregar a página.
+- Estrutura visual de 10 divisões com 30 clubes por divisão.
+- Painel informativo da Champions League com 36 clubes e fase de liga.
+- Carta visual de Lenda; a faixa de overall das Lendas é 90–99.
+- Manifesto PWA, service worker e workflow do GitHub Actions para Pages.
 
-## Run locally
-Open `index.html` in a browser, or serve this folder with a local static server.
+## Como testar
+Abra o arquivo `index.html` em um navegador ou publique o repositório usando GitHub Pages com GitHub Actions.
 
-## Publish
-Enable GitHub Pages with **GitHub Actions** as the build/deployment source. The workflow in `.github/workflows/deploy.yml` deploys the repository root.
+1. Clique em **Criar meu clube**.
+2. Digite um nome com pelo menos 3 caracteres.
+3. Escolha o capitão Épico.
+4. Clique em **Fundar meu clube**.
+5. Atualize a página para confirmar que a carreira continua salva.
 
-## Important
-This is an early playable-interface prototype, not a finished 3D football simulator. Match simulation, transfers, player progression, save slots, and full competition seasons are planned for subsequent development.
+## Próximas etapas
+Partidas jogáveis/simuladas, recompensas, mercado de transferências, evolução dos jogadores, temporadas completas, classificações, medalhas e competições ainda precisam ser implementadas.
+
+## Estado do projeto
+Esta é uma versão alpha com a primeira etapa funcional de carreira. Ainda não é um simulador 3D completo. O workflow de publicação está no repositório, mas a publicação precisa ser habilitada e confirmada nas configurações do GitHub Pages.
