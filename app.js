@@ -12,8 +12,9 @@ function buildDivisionTables(){
       division,
       divisionIndex,
       points:Math.floor(Math.random()*70),
-      goalDifference:Math.floor(Math.random()*35)-10
-    })).sort((a,b)=>b.points-a.points || b.goalDifference-a.goalDifference)
+      goalDifference:Math.floor(Math.random()*35)-10,
+      goalsFor:Math.floor(Math.random()*65)
+    })).sort((a,b)=>b.points-a.points || b.goalDifference-a.goalDifference || b.goalsFor-a.goalsFor)
       .map((team,index)=>({...team,position:index+1}))
   }));
 }
@@ -22,7 +23,7 @@ function buildDivisionTables(){
 function qualifyForChampionsLeague(tables){
   const automatic = tables.flatMap(table=>table.teams.slice(0,3));
   const fourthPlace = tables.map(table=>table.teams[3]).filter(Boolean)
-    .sort((a,b)=>b.points-a.points || b.goalDifference-a.goalDifference);
+    .sort((a,b)=>b.points-a.points || b.goalDifference-a.goalDifference || b.goalsFor-a.goalsFor);
   const qualifiers = [...automatic,...fourthPlace.slice(0,6)];
   if(qualifiers.length!==CHAMPIONS_LEAGUE_SIZE) throw new Error("A Champions League deve ter exatamente 36 clubes.");
   return qualifiers.map((team,index)=>({...team,qualificationSeed:index+1}));
