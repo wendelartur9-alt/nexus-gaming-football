@@ -8,7 +8,7 @@ const captainData={"Kai Nakamura":{overall:88,position:"MEI",initials:"KN"},"Mat
 const opponentNames=["Atlético Vale","União Central","Real Serrano","Esporte Clube Aurora","Ferroviário Azul","Porto Dourado","Estrela do Norte","Nacional da Serra","Desportivo Imperial","Vila Nova FC"];
 const divisionTrack=$("#divisionTrack");
 DIVISIONS.forEach((division,index)=>{const item=document.createElement("div");item.className="division-item"+(index>=7?" top":"");item.innerHTML=`<strong>${division.replace(" DIVISÃO","")}</strong><small>30 CLUBES</small>`;divisionTrack.appendChild(item);});
-function createStarterSquad(captain){const squad=[];positions.forEach((position,index)=>squad.push({id:"player-"+(index+1),name:firstNames[index]+" "+lastNames[(index*3)%lastNames.length],position,overall:60+(index%6),rarity:"COMMON",type:"common"}));const data=captainData[captain];squad.push({id:"captain-1",name:captain,position:data.position,overall:data.overall,rarity:"EPIC",type:"epic",initials:data.initials});return squad;}
+function createStarterSquad(captain){const squad=[];positions.forEach((position,index)=>{const overall=60+(index%6);squad.push({id:"player-"+(index+1),name:firstNames[index]+" "+lastNames[(index*3)%lastNames.length],position,overall,baseOverall:overall,upgrades:{technical:0,physical:0,tactical:0},rarity:"COMMON",type:"common"});});const data=captainData[captain];squad.push({id:"captain-1",name:captain,position:data.position,overall:data.overall,baseOverall:data.overall,upgrades:{technical:0,physical:0,tactical:0},rarity:"EPIC",type:"epic",initials:data.initials});return squad;}
 function randomItem(items){return items[Math.floor(Math.random()*items.length)];}
 function makeMarketPlayer(index){
  const roll=Math.random();let type="common",rarity="COMMON",overall=55+Math.floor(Math.random()*15);
@@ -28,7 +28,7 @@ function normaliseCareer(){
  career.stats={played:0,wins:0,draws:0,losses:0,...career.stats};
  career.history=Array.isArray(career.history)?career.history:[];
  career.market=Array.isArray(career.market)&&career.market.length===8?career.market:createMarket();
- career.round=Number.isFinite(career.round)?career.round:career.stats.played+1;
+ career.round=Number.isFinite(career.round)?career.round:career.stats.played+1;career.squad=Array.isArray(career.squad)?career.squad:[];career.squad.forEach(player=>{player.baseOverall=Number.isFinite(player.baseOverall)?player.baseOverall:player.overall;player.upgrades={technical:0,physical:0,tactical:0,...player.upgrades};});
 }
 normaliseCareer();
 function saveCareer(){localStorage.setItem(SAVE_KEY,JSON.stringify(career));}
@@ -37,7 +37,7 @@ function openModal(edit=false){$("#careerModal").hidden=false;$("#modalTitle").t
 function closeModal(){$("#careerModal").hidden=true;}
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function getTeamPower(){if(!career)return 0;return Math.round(career.squad.reduce((sum,player)=>sum+player.overall,0)/career.squad.length);}
-function renderSquad(){ $("#squadCount").textContent=career.squad.length;$("#squadGrid").innerHTML=career.squad.map(player=>`<article class="player-card ${player.type==="epic"?"epic":""}"><div class="overall">${player.overall}</div><div class="player-position">${player.position}</div><div class="player-initials">${player.initials||player.name.split(" ").map(part=>part[0]).slice(0,2).join("")}</div><div class="player-name">${escapeHtml(player.name)}</div><small class="rarity">${player.rarity}</small></article>`).join("");}
+function totalUpgrades(player){return player.overall-player.baseOverall;}\nfunction renderTrainingRoster(){const box=$("#trainingRoster");if(!career){box.innerHTML="<p class=\"empty-state\">Crie seu clube para treinar jogadores.</p>";return;}box.innerHTML=career.squad.map(p=>"<span class=\"training-player "+(totalUpgrades(p)>=10?"maxed":"")+"\">"+escapeHtml(p.name)+" <b>"+p.overall+"</b><small>+"+totalUpgrades(p)+"/10</small></span>").join("");}\nfunction renderSquad(){ $("#squadCount").textContent=career.squad.length;$("#squadGrid").innerHTML=career.squad.map(player=>`<article class="player-card ${player.type==="epic"?"epic":""}"><div class="overall">${player.overall}</div><div class="player-position">${player.position}</div><div class="player-initials">${player.initials||player.name.split(" ").map(part=>part[0]).slice(0,2).join("")}</div><div class="player-name">${escapeHtml(player.name)}</div><small class="rarity">${player.rarity}</small><small class="upgrade-count">EVOLUÇÃO +${totalUpgrades(player)}/10</small></article>`).join("");renderTrainingRoster();}
 function renderMarket(){
  if(!career){$("#marketGrid").innerHTML='<p class="empty-state">Crie seu clube para abrir o mercado.</p>';return;}
  $("#marketGrid").innerHTML=career.market.map(player=>`<article class="market-player ${player.type}"><div class="market-overall">${player.overall}</div><div class="market-name">${escapeHtml(player.name)}</div><div class="market-meta">${player.position} · ${player.rarity}</div><div class="market-rarity">NEXUS TRANSFER</div><div class="market-price">🪙 ${player.price}</div><button data-buy="${player.id}" ${career.coins<player.price?"disabled":""}>CONTRATAR</button></article>`).join("");
@@ -61,7 +61,7 @@ function renderCareer(){
  renderSquad();renderHistory();renderMarket();
  if(career.lastMatch){const last=career.lastMatch;const result=$("#matchResult");result.hidden=false;result.className="match-result "+last.outcome;result.innerHTML=`<strong>${last.goalsFor} × ${last.goalsAgainst} · ${last.label}</strong><p>Recompensa: +${last.coins} moedas e +${last.gems} diamantes. Mercado renovado!</p>`;}else{$("#matchResult").hidden=true;}
 }
-function simulateMatch(){
+function resolveMatch(){
  if(!career)return;
  const opponent=career.nextOpponent||opponentNames[(career.round-1)%opponentNames.length];
  const ownPower=getTeamPower(),oppPower=career.opponentPower||62,difference=ownPower-oppPower;
@@ -82,7 +82,7 @@ function simulateMatch(){
 function buyPlayer(playerId){
  const index=career.market.findIndex(player=>player.id===playerId);if(index<0)return;
  const player=career.market[index];if(career.coins<player.price){showToast("Moedas insuficientes para contratar este jogador.");return;}
- career.coins-=player.price;career.squad.push({...player,id:"signed-"+Date.now(),price:undefined});
+ career.coins-=player.price;career.squad.push({...player,id:"signed-"+Date.now(),baseOverall:player.overall,upgrades:{technical:0,physical:0,tactical:0},price:undefined});
  career.market.splice(index,1);saveCareer();renderCareer();showToast(player.name+" contratado com sucesso!");
 }
 $("#startCareer").addEventListener("click",()=>career?$("#clubPanel").scrollIntoView({behavior:"smooth"}):openModal());
@@ -96,7 +96,13 @@ $("#careerForm").addEventListener("submit",event=>{
 });
 $("#editClub").addEventListener("click",()=>openModal(true));
 $("#profileButton").addEventListener("click",()=>showToast(career?"Perfil de "+career.clubName+" · "+career.stats.played+" partidas":"Crie seu clube para iniciar o perfil."));
+const playEvents=[{text:"Passe curto no meio-campo",kind:"pass",left:"50%",time:"08'"},{text:"Bola aberta pela direita",kind:"wide",left:"78%",time:"19'"},{text:"LATERAL para o seu time",kind:"throw",left:"91%",time:"27'"},{text:"Chute de fora da área!",kind:"shot",left:"85%",time:"36'"},{text:"TIRO DE META para o adversário",kind:"goal-kick",left:"14%",time:"48'"},{text:"ESCANTEIO! Pressão na área",kind:"corner",left:"96%",time:"63'"},{text:"Passe em profundidade e finalização",kind:"finish",left:"72%",time:"81'"}];
+function animateMatch(){const pitch=$("#livePitch"),ball=$("#matchBall"),event=$("#pitchEvent"),timeline=$("#matchTimeline"),button=$("#playMatch");button.disabled=true;pitch.classList.add("playing");$("#pitchScore").textContent="AO VIVO";let index=0;function step(){if(index>=playEvents.length){pitch.classList.remove("playing");resolveMatch();button.disabled=false;return;}const item=playEvents[index++];event.textContent=item.text;timeline.innerHTML="<span>"+item.time+"</span> "+item.text;ball.className="match-ball "+item.kind;ball.style.left=item.left;pitch.classList.toggle("set-piece",["throw","goal-kick","corner"].includes(item.kind));setTimeout(step,850);}step();}
+function simulateMatch(){if(career)animateMatch();}
 $("#playMatch").addEventListener("click",simulateMatch);
-$("#marketGrid").addEventListener("click",event=>{const button=event.target.closest("[data-buy]");if(button&&career)buyPlayer(button.dataset.buy);});
+$("#marketGrid").addEventListener("click",event=>{const button=event.target.closest("[data-buy]");if(button&&career)buyPlayer(button.dataset.buy);});\nlet selectedSpecialty="technical";
+document.querySelectorAll("[data-specialty]").forEach(button=>button.addEventListener("click",()=>{selectedSpecialty=button.dataset.specialty;document.querySelectorAll("[data-specialty]").forEach(item=>item.classList.toggle("active",item===button));}));
+$("#evolucao").addEventListener("click",event=>{const button=event.target.closest("[data-coach]");if(!button||!career)return;const tier=button.dataset.coach;const config={common:{cost:25,count:1},rare:{cost:50,count:2},legendary:{cost:100,count:3}}[tier];if(career.gems<config.cost){showToast("Diamantes insuficientes para esta sessão.");return;}const eligible=career.squad.filter(player=>totalUpgrades(player)<10);if(!eligible.length){showToast("Todos os jogadores já atingiram o limite +10.");return;}const selected=[];while(selected.length<Math.min(config.count,eligible.length)){const candidate=randomItem(eligible.filter(player=>!selected.includes(player)));selected.push(candidate);}career.gems-=config.cost;selected.forEach(player=>{player.overall++;player.upgrades[selectedSpecialty]=(player.upgrades[selectedSpecialty]||0)+1;});saveCareer();renderCareer();$("#trainingFeedback").textContent="Sessão concluída: "+selected.map(p=>p.name).join(", ")+" receberam +1 em "+({technical:"técnica",physical:"físico",tactical:"tática"}[selectedSpecialty])+".";showToast("Treinamento concluído! "+selected.length+" jogador(es) evoluíram.");});
+
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".nav-link").forEach(item=>item.classList.remove("active"));link.classList.add("active");}));
 renderCareer();
