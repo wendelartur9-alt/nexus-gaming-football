@@ -33,3 +33,10 @@ Evolução técnica/física/tática, treinadores, calendário e tabela completa 
 
 ## Estado do projeto
 Versão alpha com criação de carreira, simulação de resultados com apresentação animada 2D de jogadas, treinamento de elenco e mercado local. Os jogos são simulados por regras simples; não há motor 3D nem partidas em tempo real. A publicação precisa ser habilitada e confirmada nas configurações do GitHub Pages.
+
+
+### Partidas 2D interativas
+- Campo 2D em Canvas com movimentação do atleta por teclado e controles de toque.
+- Passe e chute acionados pelo jogador; companheiros e adversários com movimentação básica.
+- Posse de bola, recuperação, gols, laterais, escanteios e tiros de meta.
+- Partida com cronômetro e placar real da sessão, conectado às recompensas e ao histórico da carreira.
