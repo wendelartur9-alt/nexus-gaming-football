@@ -55,7 +55,7 @@ function renderCareer(){
  $("#startCareer").textContent=started?"VER MEU CLUBE ↗":"CRIAR MEU CLUBE ↗";
  $("#heroTitle").innerHTML=started?`${escapeHtml(career.clubName)}<br><em>rumo à glória.</em>`:"Seu legado<br><em>começa aqui.</em>";
  $("#heroDescription").textContent=started?"Seu clube está pronto. Jogue partidas, conquiste recompensas e fortaleça seu elenco.":"Crie seu clube, escolha seu capitão e comece a caminhada rumo ao topo do futebol mundial.";
- $("#clubPanel").hidden=!started;$("#playMatch").disabled=!started;
+ $("#clubPanel").hidden=!started;$("#playMatch").disabled=!started;$("#startGame").disabled=!started;
  if(!started){renderMarket();return;}
  $("#clubNameHeading").textContent=career.clubName;$("#clubSummaryName").textContent=career.clubName;$("#clubSummaryMeta").textContent="Temporada "+String(career.season).padStart(2,"0")+" · 10ª Divisão · Capitão: "+career.captain;
  $("#captainBadge").textContent="CAPITÃO ÉPICO · "+career.captain;$("#homeTeamName").textContent=career.clubName;$("#homeCrest").textContent=career.clubName.slice(0,1).toUpperCase();
@@ -63,13 +63,14 @@ function renderCareer(){
  renderSquad();renderHistory();renderMarket();
  if(career.lastMatch){const last=career.lastMatch;const result=$("#matchResult");result.hidden=false;result.className="match-result "+last.outcome;result.innerHTML=`<strong>${last.goalsFor} × ${last.goalsAgainst} · ${last.label}</strong><p>Recompensa: +${last.coins} moedas e +${last.gems} diamantes. Mercado renovado!</p>`;}else{$("#matchResult").hidden=true;}
 }
-function resolveMatch(){
+function resolveMatch(finalHome,finalAway){
  if(!career)return;
  const opponent=career.nextOpponent||opponentNames[(career.round-1)%opponentNames.length];
  const ownPower=getTeamPower(),oppPower=career.opponentPower||62,difference=ownPower-oppPower;
  const winChance=Math.max(.22,Math.min(.68,.43+difference*.012)),drawChance=Math.max(.18,Math.min(.30,.27-Math.abs(difference)*.003));
  const roll=Math.random();let outcome,goalsFor,goalsAgainst,label;
- if(roll<winChance){outcome="win";goalsFor=1+Math.floor(Math.random()*3);goalsAgainst=Math.floor(Math.random()*goalsFor);label="VITÓRIA";}
+ if(Number.isInteger(finalHome)&&Number.isInteger(finalAway)){goalsFor=finalHome;goalsAgainst=finalAway;outcome=goalsFor>goalsAgainst?"win":goalsFor<goalsAgainst?"loss":"draw";label=outcome==="win"?"VITÓRIA":outcome==="draw"?"EMPATE":"DERROTA";}
+ else if(roll<winChance){outcome="win";goalsFor=1+Math.floor(Math.random()*3);goalsAgainst=Math.floor(Math.random()*goalsFor);label="VITÓRIA";}
  else if(roll<winChance+drawChance){outcome="draw";goalsFor=Math.floor(Math.random()*4);goalsAgainst=goalsFor;label="EMPATE";}
  else{outcome="loss";goalsAgainst=1+Math.floor(Math.random()*3);goalsFor=Math.floor(Math.random()*goalsAgainst);label="DERROTA";}
  const reward={win:{coins:100,gems:50},draw:{coins:50,gems:25},loss:{coins:25,gems:15}}[outcome];
@@ -98,10 +99,48 @@ $("#careerForm").addEventListener("submit",event=>{
 });
 $("#editClub").addEventListener("click",()=>openModal(true));
 $("#profileButton").addEventListener("click",()=>showToast(career?"Perfil de "+career.clubName+" · "+career.stats.played+" partidas":"Crie seu clube para iniciar o perfil."));
-const playEvents=[{text:"Passe curto no meio-campo",kind:"pass",left:"50%",time:"08'"},{text:"Bola aberta pela direita",kind:"wide",left:"78%",time:"19'"},{text:"LATERAL para o seu time",kind:"throw",left:"91%",time:"27'"},{text:"Chute de fora da área!",kind:"shot",left:"85%",time:"36'"},{text:"TIRO DE META para o adversário",kind:"goal-kick",left:"14%",time:"48'"},{text:"ESCANTEIO! Pressão na área",kind:"corner",left:"96%",time:"63'"},{text:"Passe em profundidade e finalização",kind:"finish",left:"72%",time:"81'"}];
-function animateMatch(){const pitch=$("#livePitch"),ball=$("#matchBall"),event=$("#pitchEvent"),timeline=$("#matchTimeline"),button=$("#playMatch");button.disabled=true;pitch.classList.add("playing");$("#pitchScore").textContent="AO VIVO";let index=0;function step(){if(index>=playEvents.length){pitch.classList.remove("playing");resolveMatch();button.disabled=false;return;}const item=playEvents[index++];event.textContent=item.text;timeline.innerHTML="<span>"+item.time+"</span> "+item.text;ball.className="match-ball "+item.kind;ball.style.left=item.left;pitch.classList.toggle("set-piece",["throw","goal-kick","corner"].includes(item.kind));setTimeout(step,850);}step();}
-function simulateMatch(){if(career)animateMatch();}
-$("#playMatch").addEventListener("click",simulateMatch);
+
+/* Playable 2D match engine: canvas, keyboard/touch movement, passing, shooting and basic rival AI. */
+const gameCanvas=$("#gameCanvas"),gameCtx=gameCanvas.getContext("2d");
+const game={active:false,finished:false,elapsed:0,duration:90,scoreHome:0,scoreAway:0,lastFrame:0,player:{x:.22,y:.5,vx:0,vy:0},ball:{x:.22,y:.5,vx:0,vy:0,owner:"home",cooldown:0},teammates:[{x:.36,y:.27},{x:.43,y:.72},{x:.58,y:.38},{x:.67,y:.65}],rivals:[{x:.48,y:.24},{x:.56,y:.5},{x:.48,y:.76},{x:.72,y:.3},{x:.76,y:.7}],keys:{},touch:{},event:"Apito inicial"};
+let lastGameEvent=0;
+function gameSize(){const rect=gameCanvas.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);gameCanvas.width=Math.max(1,Math.round(rect.width*dpr));gameCanvas.height=Math.max(1,Math.round(rect.height*dpr));gameCtx.setTransform(gameCanvas.width/1000,0,0,gameCanvas.height/580,0,0);drawGame();}
+function drawGame(){
+ const ctx=gameCtx;ctx.clearRect(0,0,1000,580);
+ ctx.fillStyle="#176b48";ctx.fillRect(0,0,1000,580);
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?"#1b754e":"#176b48";ctx.fillRect(i*100,0,100,580);}
+ ctx.strokeStyle="#d8f4df";ctx.lineWidth=3;ctx.strokeRect(18,18,964,544);ctx.beginPath();ctx.moveTo(500,18);ctx.lineTo(500,562);ctx.stroke();ctx.beginPath();ctx.arc(500,290,86,0,Math.PI*2);ctx.stroke();ctx.strokeRect(18,180,115,220);ctx.strokeRect(867,180,115,220);ctx.strokeRect(18,235,48,110);ctx.strokeRect(934,235,48,110);
+ ctx.fillStyle="#e8f7e9";ctx.fillRect(0,235,18,110);ctx.fillRect(982,235,18,110);
+ function drawPlayer(p,color,selected=false){ctx.beginPath();ctx.fillStyle="#041c13aa";ctx.ellipse(p.x*1000,(p.y*580)+9,14,6,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.fillStyle=color;ctx.arc(p.x*1000,p.y*580,selected?15:13,0,Math.PI*2);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=selected?"#fff4a8":"#ffffff";ctx.stroke();if(selected){ctx.fillStyle="#fff";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText("10",p.x*1000,p.y*580+5);}}
+ game.teammates.forEach(p=>drawPlayer(p,"#32d8e4"));game.rivals.forEach(p=>drawPlayer(p,"#e9a74e"));drawPlayer(game.player,"#23d5e5",true);
+ ctx.beginPath();ctx.fillStyle="#fff";ctx.arc(game.ball.x*1000,game.ball.y*580,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#15251d";ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(game.ball.x*1000-5,game.ball.y*580-5);ctx.lineTo(game.ball.x*1000+5,game.ball.y*580+5);ctx.moveTo(game.ball.x*1000+5,game.ball.y*580-5);ctx.lineTo(game.ball.x*1000-5,game.ball.y*580+5);ctx.stroke();
+}
+function gameMessage(message){game.event=message;$("#playFeedback").textContent=message;$("#pitchEvent").textContent=message;}
+function updateGameHud(){const left=Math.max(0,Math.ceil(game.duration-game.elapsed));$("#gameClock").textContent=""+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");$("#gameScore").textContent=game.scoreHome+" — "+game.scoreAway;$("#gamePossession").textContent=game.ball.owner==="home"?"SUA POSSE":game.ball.owner==="away"?"POSSE ADVERSÁRIA":"BOLA LIVRE";}
+function resetGame(){game.elapsed=0;game.scoreHome=0;game.scoreAway=0;game.finished=false;game.player={x:.22,y:.5,vx:0,vy:0};game.ball={x:.245,y:.5,vx:0,vy:0,owner:"home",cooldown:0};game.teammates=[{x:.36,y:.27},{x:.43,y:.72},{x:.58,y:.38},{x:.67,y:.65}];game.rivals=[{x:.48,y:.24},{x:.56,y:.5},{x:.48,y:.76},{x:.72,y:.3},{x:.76,y:.7}];updateGameHud();drawGame();}
+function nearestTeammate(){return game.teammates.reduce((best,p)=>Math.hypot(p.x-game.player.x,p.y-game.player.y)<Math.hypot(best.x-game.player.x,best.y-game.player.y)?p:best,game.teammates[0]);}
+function passBall(){if(!game.active||game.finished)return;if(game.ball.owner!=="home"){gameMessage("Seu time precisa recuperar a bola para passar.");return;}const target=nearestTeammate();const dx=target.x-game.ball.x,dy=target.y-game.ball.y;game.ball.owner="free";game.ball.vx=dx*2.1;game.ball.vy=dy*2.1;game.ball.cooldown=.55;gameMessage("Passe! A bola segue para um companheiro.");}
+function shootBall(){if(!game.active||game.finished)return;if(game.ball.owner!=="home"){gameMessage("Recupere a posse antes de finalizar.");return;}game.ball.owner="free";game.ball.vx=3.25;game.ball.vy=(.5-game.ball.y)*1.7;game.ball.cooldown=.65;gameMessage("CHUTE! A bola vai em direção ao gol.");}
+function finishInteractiveMatch(){if(game.finished)return;game.finished=true;game.active=false;$("#gameOverlay").hidden=false;$("#gameOverlay").querySelector("b").textContent="FIM DE JOGO";$("#gameOverlay").querySelector("span").textContent="Placar final: "+game.scoreHome+" — "+game.scoreAway;$("#startGame").textContent="JOGAR NOVAMENTE";gameMessage("Apito final! Placar "+game.scoreHome+" a "+game.scoreAway+".");resolveMatch(game.scoreHome,game.scoreAway);updateGameHud();}
+function tickGame(now){if(!game.active)return;const dt=Math.min((now-game.lastFrame)/1000,.04);game.lastFrame=now;game.elapsed+=dt;
+ const k=game.keys,t=game.touch;let dx=(k.ArrowRight||k.d||t.right?1:0)-(k.ArrowLeft||k.a||t.left?1:0),dy=(k.ArrowDown||k.s||t.down?1:0)-(k.ArrowUp||k.w||t.up?1:0);const len=Math.hypot(dx,dy)||1;const speed=(k.Shift? .48:.34)*dt;game.player.x=Math.max(.04,Math.min(.94,game.player.x+dx/len*speed));game.player.y=Math.max(.05,Math.min(.95,game.player.y+dy/len*speed));
+ if(game.ball.owner==="home"){game.ball.x=game.player.x+.025;game.ball.y=game.player.y;}
+ else if(game.ball.owner==="free"){game.ball.x+=game.ball.vx*dt;game.ball.y+=game.ball.vy*dt;game.ball.vx*=.985;game.ball.vy*=.985;if(game.ball.cooldown>0)game.ball.cooldown-=dt;if(game.ball.cooldown<=0){if(Math.hypot(game.ball.x-game.player.x,game.ball.y-game.player.y)<.035){game.ball.owner="home";gameMessage("Você dominou a bola!");}else{const rival=game.rivals.find(p=>Math.hypot(game.ball.x-p.x,game.ball.y-p.y)<.035);if(rival){game.ball.owner="away";gameMessage("O adversário recuperou a bola!");}}}}
+ else if(game.ball.owner==="away"){game.ball.x-=.18*dt;game.ball.y+=((.5-game.ball.y)*.65)*dt;const nearest=game.rivals.reduce((best,p)=>Math.hypot(p.x-game.ball.x,p.y-game.ball.y)<Math.hypot(best.x-game.ball.x,best.y-game.ball.y)?p:best,game.rivals[0]);nearest.x+=(game.ball.x-nearest.x)*Math.min(1,dt*2);nearest.y+=(game.ball.y-nearest.y)*Math.min(1,dt*2);}
+ game.rivals.forEach((p,i)=>{if(game.ball.owner!=="away"&&i<3){p.x+=(game.ball.x-p.x)*Math.min(1,dt*.55);p.y+=(game.ball.y-p.y)*Math.min(1,dt*.55);}else if(game.ball.owner==="home"){p.x+=(game.player.x+.13-p.x)*Math.min(1,dt*.22);}});
+ game.teammates.forEach((p,i)=>{p.x+=(Math.min(.9,.34+i*.13)-p.x)*Math.min(1,dt*.3);});
+ if(game.ball.x>.985&&game.ball.y>.37&&game.ball.y<.63){game.scoreHome++;gameMessage("GOOOOOOL! Nexus marcou!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};}
+ else if(game.ball.x<.015&&game.ball.y>.37&&game.ball.y<.63){game.scoreAway++;gameMessage("Gol do adversário. Vamos buscar!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};}
+ if(game.ball.y<.03||game.ball.y>.97){game.ball.y=Math.max(.04,Math.min(.96,game.ball.y));game.ball.vy*=-.55;gameMessage("Lateral! A bola saiu pela linha lateral.");}
+ if(game.ball.x<.02||game.ball.x>.98){if(game.ball.y<.36||game.ball.y>.64){game.ball.x=Math.max(.04,Math.min(.96,game.ball.x));game.ball.vx*=-.5;gameMessage("Escanteio ou tiro de meta! Reposição de bola.");}}
+ updateGameHud();drawGame();if(game.elapsed>=game.duration)finishInteractiveMatch();else requestAnimationFrame(tickGame);}
+function startInteractiveMatch(){if(!career){showToast("Crie seu clube antes de jogar.");return;}if(game.active)return;resetGame();game.active=true;game.lastFrame=performance.now();$("#gameOverlay").hidden=true;$("#playMatch").disabled=true;gameMessage("Partida iniciada! Você controla o atleta destacado.");requestAnimationFrame(tickGame);}
+$("#startGame").addEventListener("click",startInteractiveMatch);$("#passButton").addEventListener("click",passBall);$("#shootButton").addEventListener("click",shootBall);
+document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();game.keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.code==="Space"){e.preventDefault();passBall();}if(e.key.toLowerCase()==="j")shootBall();});
+document.addEventListener("keyup",e=>{game.keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});
+document.querySelectorAll("[data-dir]").forEach(button=>{const dir=button.dataset.dir;button.addEventListener("pointerdown",e=>{e.preventDefault();game.touch[dir]=true;});["pointerup","pointerleave","pointercancel"].forEach(type=>button.addEventListener(type,()=>game.touch[dir]=false));});
+window.addEventListener("resize",gameSize);gameSize();updateGameHud();
+
 $("#marketGrid").addEventListener("click",event=>{const button=event.target.closest("[data-buy]");if(button&&career)buyPlayer(button.dataset.buy);});
 let selectedSpecialty="technical";
 document.querySelectorAll("[data-specialty]").forEach(button=>button.addEventListener("click",()=>{selectedSpecialty=button.dataset.specialty;document.querySelectorAll("[data-specialty]").forEach(item=>item.classList.toggle("active",item===button));}));
