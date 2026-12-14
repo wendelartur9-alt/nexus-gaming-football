@@ -14,7 +14,7 @@ Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e 
 - Centro de treinamento com especialidades técnica, física e tática.
 - Treinadores Common (25 diamantes/1 jogador), Rare (50/2 jogadores) e Legendary (100/3 jogadores), selecionando atletas elegíveis aleatoriamente.
 - Evolução limitada a +10 overall por jogador.
-- Campo 2D animado na partida com passe, jogadas laterais, lateral, chute, tiro de meta e escanteio.
+- Campo 2D interativo com movimentação, passe, chute, recuperação de bola e cobranças funcionais de lateral, escanteio e tiro de meta.
 - Estrutura visual de 10 divisões com 30 clubes por divisão.
 - Painel informativo da Champions League com 36 clubes e fase de liga.
 - Carta visual de Lenda; overall das Lendas: 90–99, com desbloqueio planejado após conquistar a Série A.
@@ -26,7 +26,7 @@ Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e 
 3. Na tela do clube, clique em **Jogar partida**.
 4. Confira o placar, as recompensas e o mercado renovado.
 5. Contrate um jogador se tiver moedas suficientes.
-6. Atualize a página: saldo, elenco e histórico devem permanecer salvos.
+6. Durante a partida, use Espaço ou J para cobrar laterais, escanteios e tiros de meta quando aparecer a indicação.\n7. Atualize a página: saldo, elenco e histórico devem permanecer salvos.
 
 ## Próximas etapas
 Evolução técnica/física/tática, treinadores, calendário e tabela completa da divisão, promoção/rebaixamento, temporadas, taças, medalhas e competições ainda precisam ser implementados.
