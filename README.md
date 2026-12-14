@@ -1,42 +1,43 @@
 # NEXUS GAMING FOOTBALL
 
-Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e suporte inicial a PWA.
+Jogo de gestão e futebol em desenvolvimento, com carreira local, partidas 2D interativas e suporte PWA.
 
-## Funcionalidades implementadas
-- Criação do clube com nome personalizado e escolha de um capitão Épico fictício.
+## Sistemas implementados
+- Fundação do clube, nome personalizado e escolha de um capitão Épico.
 - Elenco inicial com 11 jogadores Common (overall 60–65) e um capitão Épico.
-- Salvamento local da carreira no navegador usando localStorage.
-- Painel de carreira, moedas, diamantes, elenco e histórico de partidas.
-- Simulação de partidas com três resultados possíveis: vitória, empate e derrota.
-- Recompensas: vitória = 100 moedas + 50 diamantes; empate = 50 moedas + 25 diamantes; derrota = 25 moedas + 15 diamantes.
-- Mercado com oito jogadores fictícios; renova automaticamente depois de cada partida.
-- Contratação de jogadores usando moedas, com preço conforme raridade e overall.
-- Centro de treinamento com especialidades técnica, física e tática.
-- Treinadores Common (25 diamantes/1 jogador), Rare (50/2 jogadores) e Legendary (100/3 jogadores), selecionando atletas elegíveis aleatoriamente.
-- Evolução limitada a +10 overall por jogador.
-- Campo 2D interativo com movimentação, passe, chute, recuperação de bola e cobranças funcionais de lateral, escanteio e tiro de meta.
-- Estrutura visual de 10 divisões com 30 clubes por divisão.
-- Painel informativo da Champions League com 36 clubes e fase de liga.
-- Carta visual de Lenda; overall das Lendas: 90–99, com desbloqueio planejado após conquistar a Série A.
-- Manifesto PWA, service worker e workflow GitHub Actions para Pages.
+- Salvamento da carreira no navegador com localStorage.
+- Perfil do clube com partidas, vitórias, empates, derrotas e medalhas de ouro, prata e bronze.
+- Campo 2D em Canvas com movimentação por teclado e toque, passe, chute, desarme, adversários, goleiros e defesas.
+- Laterais, escanteios e tiros de meta com reinício da jogada.
+- Partidas rápidas de 90 minutos simulados em 90 segundos reais.
+- Recompensas por resultado: vitória = 100 moedas + 50 diamantes; empate = 50 moedas + 25 diamantes; derrota = 25 moedas + 15 diamantes.
+- Liga com 30 clubes, 29 rodadas, 15 partidas simuladas por rodada e classificação por pontos, saldo de gols e gols marcados.
+- Promoção para os 3 primeiros e rebaixamento dos 3 últimos.
+- Mercado com 8 ofertas por janela, com raridades ajustadas à divisão.
+- Lendas com overall 90–99 disponíveis no mercado após conquistar a Série A. Cada oferta de Lenda custa entre 1.200 e 1.500 moedas nesta versão.
+- Treinamento técnico, físico e tático; treinadores Common (25 diamantes/1 jogador), Rare (50/2) e Legendary (100/3); limite total de +10 overall por jogador.
+- Champions League com 36 participantes: 30 vagas diretas (3 por divisão) e 6 vagas para os melhores quartos colocados. Fase de liga com 8 partidas e etapas eliminatórias.
+- Mundial de Clubes desbloqueado ao conquistar a Champions League.
+- Copa do Mundo disponível a cada 4 temporadas.
+- Ao conquistar a Série A, o ciclo reinicia na Série C.
+- Manifesto PWA, service worker e workflow GitHub Actions para GitHub Pages.
 
-## Como testar
-1. Abra `index.html` em um navegador.
-2. Crie o clube e selecione o capitão.
-3. Na tela do clube, clique em **Jogar partida**.
-4. Confira o placar, as recompensas e o mercado renovado.
-5. Contrate um jogador se tiver moedas suficientes.
-6. Durante a partida, use Espaço ou J para cobrar laterais, escanteios e tiros de meta quando aparecer a indicação.\n7. Atualize a página: saldo, elenco e histórico devem permanecer salvos.
+## Como jogar
+1. Crie seu clube e escolha o capitão.
+2. Em **Competição**, escolha o Campeonato da divisão ou um torneio que esteja desbloqueado.
+3. Use as setas ou WASD para movimentar o atleta.
+4. Pressione Espaço para passar ou cobrar uma reposição.
+5. Pressione J para chutar ou cobrar uma reposição.
+6. Pressione E para tentar um desarme quando o adversário estiver com a bola.
+7. No celular, use o direcional de toque e os botões de ação.
+8. Confira a classificação, o mercado, o treinamento e o perfil.
 
-## Próximas etapas
-Evolução técnica/física/tática, treinadores, calendário e tabela completa da divisão, promoção/rebaixamento, temporadas, taças, medalhas e competições ainda precisam ser implementados.
+## Publicação e instalação
+O repositório inclui o workflow `.github/workflows/deploy.yml`. Para publicar, abra **Settings → Pages** no repositório e selecione **GitHub Actions** em **Build and deployment → Source**. Depois, abra a aba **Actions** e execute o workflow **Deploy Nexus Gaming Football**. A instalação PWA fica disponível no navegador após a primeira publicação HTTPS bem-sucedida.
 
-## Perfil e estatísticas\n- Perfil do clube com partidas, vitórias, empates, derrotas e medalhas de ouro, prata e bronze.\n\n## Estado do projeto
-Versão alpha avançada com carreira, partidas 2D interativas, liga de 30 clubes, tabela, progressão de divisões, treinamento, mercado e suporte PWA. Ainda requer testes de navegador e conclusão dos torneios eliminatórios e da experiência de goleiros antes de ser considerada versão final.
-
-
-### Partidas 2D interativas
-- Campo 2D em Canvas com movimentação do atleta por teclado e controles de toque.
-- Passe e chute acionados pelo jogador; companheiros e adversários com movimentação básica.
-- Posse de bola, recuperação, gols, laterais, escanteios e tiros de meta.
-- Partida com cronômetro e placar real da sessão, conectado às recompensas e ao histórico da carreira.
+## Limitações conhecidas da versão
+- O campo e a partida são um protótipo 2D, não um jogo 3D comparável a Dream League Soccer.
+- A IA dos adversários e goleiros usa regras simplificadas.
+- A tabela dos clubes rivais e a classificação das fases de torneio usam simulação local; não existe multiplayer nem servidor online.
+- A carreira é salva apenas no navegador e dispositivo em que foi criada.
+- Esta versão precisa de teste real em navegador e celular após a publicação.
