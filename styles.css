@@ -42,3 +42,5 @@
 .market-player.legend{border-color:#f0cb75;background:linear-gradient(145deg,#514020,#171c29);box-shadow:inset 0 0 20px #d6a84218}.market-player.legend .market-overall,.market-player.legend .market-rarity{color:#ffe19a}
 
 .competition-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.competition-info-grid>div{display:grid;gap:5px;padding:12px;background:#0b1c2c;border:1px solid #203b51;border-radius:7px}.competition-info-grid b{font:800 13px "Barlow Condensed";color:#eaf5ff}.competition-info-grid small{font-size:9px;line-height:1.45;color:#91a9bd}@media(max-width:560px){.competition-info-grid{grid-template-columns:1fr}}
+
+.modal-backdrop[hidden]{display:none!important}
