@@ -48,14 +48,18 @@
         <div class="section-heading"><div><span class="eyebrow">DIA DE JOGO</span><h3>Próxima partida</h3></div><span class="format-pill">10ª DIVISÃO</span></div>
         <div class="match-versus"><div class="match-team"><div class="match-crest" id="homeCrest">N</div><b id="homeTeamName">Seu clube</b><small>MANDANTE</small></div><div class="match-center"><span>VS</span><small>RODADA <b id="roundNumber">01</b></small></div><div class="match-team"><div class="match-crest opponent">FC</div><b id="opponentName">Atlético Vale</b><small>VISITANTE</small></div></div>
         <div class="match-power"><span>FORÇA DO ELENCO <b id="teamPower">0</b></span><span>FORÇA ADVERSÁRIA <b id="opponentPower">62</b></span></div>
-        <div class="live-pitch" id="livePitch" aria-label="Campo de futebol animado">
-          <div class="pitch-lines"><span class="half-line"></span><span class="center-circle"></span><span class="goal goal-left"></span><span class="goal goal-right"></span></div>
-          <div class="pitch-player p1"></div><div class="pitch-player p2"></div><div class="pitch-player p3"></div><div class="pitch-player p4"></div><div class="pitch-player p5"></div><div class="pitch-player p6"></div>
-          <div class="pitch-player rival r1"></div><div class="pitch-player rival r2"></div><div class="pitch-player rival r3"></div><div class="pitch-player rival r4"></div><div class="pitch-player rival r5"></div><div class="pitch-player rival r6"></div>
-          <div class="match-ball" id="matchBall">⚽</div><div class="pitch-event" id="pitchEvent">Aguardando o apito inicial</div><div class="pitch-score" id="pitchScore">0 — 0</div>
+        <div class="live-pitch interactive-pitch" id="livePitch">
+          <canvas id="gameCanvas" aria-label="Campo de futebol 2D interativo"></canvas>
+          <div class="game-hud"><span id="gameClock">90:00</span><b id="gameScore">0 — 0</b><span id="gamePossession">SUA POSSE</span></div>
+          <div class="game-overlay" id="gameOverlay"><b>NEXUS MATCH ENGINE</b><span>Setas ou WASD para mover. Espaço para passar. J para chutar.</span><button type="button" id="startGame">INICIAR PARTIDA</button></div>
         </div>
-        <div class="match-timeline" id="matchTimeline"><span>90:00</span> As jogadas da partida aparecerão aqui.</div>
-        <button class="primary-btn play-match-btn" id="playMatch">JOGAR PARTIDA <span>⚽</span></button>
+        <div class="game-controls">
+          <div class="control-help"><b>CONTROLES</b><span>↑ ↓ ← → / WASD mover</span><span>ESPAÇO passar · J chutar</span><span>Shift correr</span></div>
+          <div class="action-controls"><button type="button" id="passButton">PASSE <small>ESPAÇO</small></button><button type="button" id="shootButton">CHUTAR <small>J</small></button></div>
+          <div class="touch-pad" aria-label="Controles de toque"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div>
+        </div>
+        <div class="match-timeline" id="matchTimeline"><span>90:00</span> Inicie a partida para jogar.</div>
+        <div class="play-feedback" id="playFeedback">Movimente seu atleta, passe a bola e tente marcar gols.</div>
         <div class="match-result" id="matchResult" hidden></div>
       </article>
       <article class="panel history-panel">
