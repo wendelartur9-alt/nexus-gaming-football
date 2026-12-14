@@ -131,12 +131,12 @@ function tickGame(now){if(!game.active)return;const dt=Math.min((now-game.lastFr
  else if(game.ball.owner==="away"){game.lastTouch="away";if(Math.hypot(game.ball.x-game.player.x,game.ball.y-game.player.y)<.055){game.ball.owner="home";game.lastTouch="home";gameMessage("Desarme perfeito! Você recuperou a bola.");}game.ball.x-=.18*dt;game.ball.y+=((.5-game.ball.y)*.65)*dt;const nearest=game.rivals.reduce((best,p)=>Math.hypot(p.x-game.ball.x,p.y-game.ball.y)<Math.hypot(best.x-game.ball.x,best.y-game.ball.y)?p:best,game.rivals[0]);nearest.x+=(game.ball.x-nearest.x)*Math.min(1,dt*2);nearest.y+=(game.ball.y-nearest.y)*Math.min(1,dt*2);}
  game.rivals.forEach((p,i)=>{if(game.ball.owner!=="away"&&i<3){p.x+=(game.ball.x-p.x)*Math.min(1,dt*.55);p.y+=(game.ball.y-p.y)*Math.min(1,dt*.55);}else if(game.ball.owner==="home"){p.x+=(game.player.x+.13-p.x)*Math.min(1,dt*.22);}});
  game.teammates.forEach((p,i)=>{p.x+=(Math.min(.9,.34+i*.13)-p.x)*Math.min(1,dt*.3);});
- if(game.ball.owner==="free"&&!game.setPiece){
+ if((game.ball.owner==="free"||game.ball.owner==="away")&&!game.setPiece){
   if(game.ball.x>.985&&game.ball.y>.37&&game.ball.y<.63){game.scoreHome++;gameMessage("GOOOOOOL! Nexus marcou!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};game.lastTouch="home";}
   else if(game.ball.x<.015&&game.ball.y>.37&&game.ball.y<.63){game.scoreAway++;gameMessage("Gol do adversário. Vamos buscar!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};game.lastTouch="away";}
   else if(game.ball.y<.025||game.ball.y>.975){awardSetPiece("throw",game.lastTouch==="home"?"away":"home",game.ball.x,game.ball.y<.5?.055:.945);}
-  else if(game.ball.x<.015){const type=game.lastTouch==="away"?"goalKick":"corner";awardSetPiece(type,type==="corner"?"away":"home",.055,game.ball.y<.5?.055:.945);}
-  else if(game.ball.x>.985){const type=game.lastTouch==="home"?"goalKick":"corner";awardSetPiece(type,type==="corner"?"home":"away",.945,game.ball.y<.5?.055:.945);}
+  else if(game.ball.x<.015){const type=game.lastTouch==="away"?"goalKick":"corner";awardSetPiece(type,type==="corner"?"away":"home",.055,type==="goalKick"?.5:game.ball.y<.5?.055:.945);}
+  else if(game.ball.x>.985){const type=game.lastTouch==="home"?"goalKick":"corner";awardSetPiece(type,type==="corner"?"home":"away",.945,type==="goalKick"?.5:game.ball.y<.5?.055:.945);}
  }
  updateGameHud();drawGame();if(game.elapsed>=game.duration)finishInteractiveMatch();else requestAnimationFrame(tickGame);}
 function startInteractiveMatch(){if(!career){showToast("Crie seu clube antes de jogar.");return;}if(game.active)return;resetGame();game.active=true;game.lastFrame=performance.now();$("#gameOverlay").hidden=true;gameMessage("Partida iniciada! Você controla o atleta destacado.");requestAnimationFrame(tickGame);}
