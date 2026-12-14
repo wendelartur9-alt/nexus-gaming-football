@@ -32,7 +32,7 @@ Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e 
 Evolução técnica/física/tática, treinadores, calendário e tabela completa da divisão, promoção/rebaixamento, temporadas, taças, medalhas e competições ainda precisam ser implementados.
 
 ## Estado do projeto
-Versão alpha com criação de carreira, simulação de resultados com apresentação animada 2D de jogadas, treinamento de elenco e mercado local. Os jogos são simulados por regras simples; não há motor 3D nem partidas em tempo real. A publicação precisa ser habilitada e confirmada nas configurações do GitHub Pages.
+Versão alpha avançada com carreira, partidas 2D interativas, liga de 30 clubes, tabela, progressão de divisões, treinamento, mercado e suporte PWA. Ainda requer testes de navegador e conclusão dos torneios eliminatórios e da experiência de goleiros antes de ser considerada versão final.
 
 
 ### Partidas 2D interativas
