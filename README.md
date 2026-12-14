@@ -31,7 +31,7 @@ Jogo de gerenciamento de futebol em desenvolvimento, com interface responsiva e 
 ## Próximas etapas
 Evolução técnica/física/tática, treinadores, calendário e tabela completa da divisão, promoção/rebaixamento, temporadas, taças, medalhas e competições ainda precisam ser implementados.
 
-## Estado do projeto
+## Perfil e estatísticas\n- Perfil do clube com partidas, vitórias, empates, derrotas e medalhas de ouro, prata e bronze.\n\n## Estado do projeto
 Versão alpha avançada com carreira, partidas 2D interativas, liga de 30 clubes, tabela, progressão de divisões, treinamento, mercado e suporte PWA. Ainda requer testes de navegador e conclusão dos torneios eliminatórios e da experiência de goleiros antes de ser considerada versão final.
 
 
