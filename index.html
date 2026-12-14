@@ -1,72 +1,87 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07111f">
   <meta name="description" content="Nexus Gaming Football — construa seu clube e conquiste o mundo.">
   <title>NEXUS GAMING FOOTBALL</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Nexus Gaming Football início"><span class="brand-mark">N</span><span>NEXUS <b>FOOTBALL</b></span></a>
-      <div class="side-label">MENU PRINCIPAL</div>
-      <nav class="nav">
-        <a class="nav-link active" href="#inicio"><span>◈</span> Visão geral</a>
-        <a class="nav-link" href="#elenco"><span>♙</span> Meu elenco</a>
-        <a class="nav-link" href="#competicoes"><span>♜</span> Competições</a>
-        <a class="nav-link" href="#mercado"><span>⇄</span> Transferências</a>
-        <a class="nav-link" href="#evolucao"><span>✦</span> Evolução</a>
-      </nav>
-      <div class="sidebar-bottom"><div class="online-dot"></div><span>CARREIRA LOCAL</span><small>PROTÓTIPO 0.1</small></div>
-    </aside>
-
-    <main class="main-content" id="inicio">
-      <header class="topbar">
-        <div><span class="eyebrow">MODO CARREIRA</span><h1>Centro do clube</h1></div>
-        <div class="wallet"><span>🪙 <b id="coins">500</b></span><span>💎 <b id="gems">100</b></span><button class="avatar" aria-label="Perfil">WG</button></div>
-      </header>
-
-      <section class="hero-panel">
-        <div class="hero-copy"><span class="season-tag">TEMPORADA 01 · DIVISÃO 10</span><h2>Seu legado<br><em>começa aqui.</em></h2><p>Construa seu elenco, vença partidas e leve seu clube até o topo do futebol mundial.</p><button class="primary-btn" id="startCareer">INICIAR JORNADA <span>↗</span></button></div>
-        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-ball">⚽</div><div class="hero-glow"></div><span class="hero-word">NEXUS</span></div>
-      </section>
-
-      <section class="stats-grid">
-        <article class="stat-card"><span>DIVISÃO ATUAL</span><strong>10ª</strong><small>Rumo à elite</small></article>
-        <article class="stat-card"><span>PARTIDAS</span><strong id="played">0</strong><small>Na temporada</small></article>
-        <article class="stat-card"><span>VITÓRIAS</span><strong id="wins">0</strong><small class="positive">Continue assim</small></article>
-        <article class="stat-card"><span>TAÇAS</span><strong id="trophies">0</strong><small>Seu histórico</small></article>
-      </section>
-
-      <section class="content-grid">
-        <article class="panel" id="competicoes">
-          <div class="section-heading"><div><span class="eyebrow">CAMINHO ATÉ A GLÓRIA</span><h3>Champions League</h3></div><span class="format-pill">36 CLUBES</span></div>
-          <div class="champions-banner"><div class="starball">✦</div><div><b>Uma liga. 36 clubes. Um campeão.</b><p>8 jogos por clube · 4 em casa · 4 fora</p></div></div>
-          <div class="qualification-list"><div><span class="rank direct">01–08</span><div><b>Oitavas de final</b><small>Classificação direta</small></div><strong>8</strong></div><div><span class="rank playoff">09–24</span><div><b>Playoffs</b><small>Disputa por vaga nas oitavas</small></div><strong>16</strong></div><div><span class="rank out">25–36</span><div><b>Eliminados</b><small>Fim da campanha continental</small></div><strong>12</strong></div></div>
-          <p class="fine-print">Formato inspirado na fase de liga oficial da UEFA Champions League 2026/27.</p>
-        </article>
-
-        <article class="panel legend-panel" id="elenco">
-          <div class="section-heading"><div><span class="eyebrow">CARTA ESPECIAL</span><h3>As Lendas</h3></div><span class="locked">DESBLOQUEIO SÉRIE A</span></div>
-          <div class="legend-card"><img class="legend-art" src="assets/legend-card.svg" alt="Carta conceitual Nexus Icons, overall 96, série de lendas"></div>
-          <p class="fine-print">As cartas de Lenda serão liberadas após conquistar a Série A. Cada Lenda será um jogador aposentado e terá atributos próprios.</p>
-        </article>
-      </section>
-
-      <section class="panel division-panel">
-        <div class="section-heading"><div><span class="eyebrow">ESTRUTURA DO FUTEBOL NEXUS</span><h3>As 10 divisões</h3></div><span class="format-pill">300 CLUBES</span></div>
-        <div class="division-track" id="divisionTrack"></div>
-        <p class="fine-print">Classificação continental: os 3 primeiros de cada divisão garantem 30 vagas; as outras 6 ficam com os melhores quartos colocados entre todas as divisões.</p>
-      </section>
-      <footer> NEXUS GAMING FOOTBALL <span>·</span> PROTÓTIPO EM DESENVOLVIMENTO</footer>
-    </main>
-  </div>
-  <script src="app.js"></script>
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-</body>
-</html>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#inicio"><span class="brand-mark">N</span><span>NEXUS <b>FOOTBALL</b></span></a>
+    <div class="side-label">MENU PRINCIPAL</div>
+    <nav class="nav">
+      <a class="nav-link active" href="#inicio"><span>◈</span> Visão geral</a>
+      <a class="nav-link" href="#elenco"><span>♙</span> Meu elenco</a>
+      <a class="nav-link" href="#competicoes"><span>♜</span> Competições</a>
+      <a class="nav-link" href="#mercado"><span>⇄</span> Transferências</a>
+      <a class="nav-link" href="#evolucao"><span>✦</span> Evolução</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="online-dot"></div><span>CARREIRA LOCAL</span><small>ALPHA 0.2</small></div>
+  </aside>
+  <main class="main-content" id="inicio">
+    <header class="topbar">
+      <div><span class="eyebrow">MODO CARREIRA</span><h1>Centro do clube</h1></div>
+      <div class="wallet"><span>🪙 <b id="coins">0</b></span><span>💎 <b id="gems">0</b></span><button class="avatar" id="profileButton" aria-label="Perfil">NG</button></div>
+    </header>
+    <section class="hero-panel">
+      <div class="hero-copy"><span class="season-tag" id="seasonLabel">TEMPORADA 01 · DIVISÃO 10</span><h2 id="heroTitle">Seu legado<br><em>começa aqui.</em></h2><p id="heroDescription">Crie seu clube, escolha seu capitão e comece a caminhada rumo ao topo do futebol mundial.</p><button class="primary-btn" id="startCareer">CRIAR MEU CLUBE <span>↗</span></button></div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-ball">⚽</div><div class="hero-glow"></div><span class="hero-word">NEXUS</span></div>
+    </section>
+    <section class="stats-grid">
+      <article class="stat-card"><span>DIVISÃO ATUAL</span><strong id="divisionStat">10ª</strong><small>Rumo à elite</small></article>
+      <article class="stat-card"><span>PARTIDAS</span><strong id="played">0</strong><small>Na temporada</small></article>
+      <article class="stat-card"><span>VITÓRIAS</span><strong id="wins">0</strong><small class="positive">Continue assim</small></article>
+      <article class="stat-card"><span>ELENCO</span><strong id="squadCount">0</strong><small>Jogadores no clube</small></article>
+    </section>
+    <section class="panel club-panel" id="clubPanel" hidden>
+      <div class="section-heading"><div><span class="eyebrow">SUA IDENTIDADE</span><h3 id="clubNameHeading">Meu clube</h3></div><span class="format-pill" id="captainBadge">CAPITÃO ÉPICO</span></div>
+      <div class="club-summary"><div class="club-crest">N</div><div><b id="clubSummaryName">Nexus FC</b><p id="clubSummaryMeta">Temporada 01 · 10ª Divisão</p></div><button class="secondary-btn" id="editClub">EDITAR NOME</button></div>
+      <div class="section-heading roster-heading" id="elenco"><div><span class="eyebrow">SEU TIME</span><h3>Elenco inicial</h3></div><span class="format-pill">CARTAS COMMON + CAPITÃO</span></div>
+      <div class="squad-grid" id="squadGrid"></div>
+    </section>
+    <section class="content-grid">
+      <article class="panel" id="competicoes">
+        <div class="section-heading"><div><span class="eyebrow">CAMINHO ATÉ A GLÓRIA</span><h3>Champions League</h3></div><span class="format-pill">36 CLUBES</span></div>
+        <div class="champions-banner"><div class="starball">✦</div><div><b>Uma liga. 36 clubes. Um campeão.</b><p>8 jogos por clube · 4 em casa · 4 fora</p></div></div>
+        <div class="qualification-list"><div><span class="rank direct">01–08</span><div><b>Oitavas de final</b><small>Classificação direta</small></div><strong>8</strong></div><div><span class="rank playoff">09–24</span><div><b>Playoffs</b><small>Disputa por vaga nas oitavas</small></div><strong>16</strong></div><div><span class="rank out">25–36</span><div><b>Eliminados</b><small>Fim da campanha continental</small></div><strong>12</strong></div></div>
+        <p class="fine-print">Formato inspirado na fase de liga oficial da UEFA Champions League 2026/27.</p>
+      </article>
+      <article class="panel legend-panel" id="evolucao">
+        <div class="section-heading"><div><span class="eyebrow">CARTA ESPECIAL</span><h3>As Lendas</h3></div><span class="locked">DESBLOQUEIO SÉRIE A</span></div>
+        <div class="legend-card"><img class="legend-art" src="assets/legend-card.svg" alt="Carta conceitual de Lenda, overall 96"></div>
+        <p class="fine-print">Lendas são jogadores aposentados, com overall entre 90 e 99. Elas serão desbloqueadas após conquistar a Série A.</p>
+      </article>
+    </section>
+    <section class="panel division-panel" id="mercado">
+      <div class="section-heading"><div><span class="eyebrow">ESTRUTURA DO FUTEBOL NEXUS</span><h3>As 10 divisões</h3></div><span class="format-pill">300 CLUBES</span></div>
+      <div class="division-track" id="divisionTrack"></div>
+      <p class="fine-print">Os 3 primeiros de cada divisão garantem 30 vagas na Champions; as outras 6 ficam com os melhores quartos colocados.</p>
+    </section>
+    <footer>NEXUS GAMING FOOTBALL <span>·</span> ALPHA EM DESENVOLVIMENTO</footer>
+  </main>
+</div>
+<div class="modal-backdrop" id="careerModal" hidden>
+  <section class="career-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+    <span class="eyebrow">NOVA JORNADA · PASSO 1 DE 2</span><h2 id="modalTitle">Crie a identidade do seu clube</h2>
+    <p class="modal-intro">Toda grande história começa com um nome. Você começará na 10ª Divisão com um elenco de jogadores Common.</p>
+    <form id="careerForm">
+      <label for="clubNameInput">NOME DO CLUBE</label><input id="clubNameInput" name="clubName" maxlength="22" placeholder="Ex.: Nexus FC" required>
+      <label>ESCOLHA SEU CAPITÃO ÉPICO</label>
+      <div class="captain-options" id="captainOptions">
+        <label class="captain-option"><input type="radio" name="captain" value="Kai Nakamura" checked><span class="mini-card"><b>88</b><strong>KN</strong><small>MEI · ÉPICO</small></span><span><b>Kai Nakamura</b><small>Meia ofensivo · Japão</small></span></label>
+        <label class="captain-option"><input type="radio" name="captain" value="Mateo Silva"><span class="mini-card blue"><b>87</b><strong>MS</strong><small>ATA · ÉPICO</small></span><span><b>Mateo Silva</b><small>Atacante · Brasil</small></span></label>
+        <label class="captain-option"><input type="radio" name="captain" value="Leon Fischer"><span class="mini-card violet"><b>86</b><strong>LF</strong><small>ZAG · ÉPICO</small></span><span><b>Leon Fischer</b><small>Zagueiro · Alemanha</small></span></label>
+      </div>
+      <div class="starter-note"><span>✦</span><p>Seu capitão é especial e começa com overall Épico. Os demais jogadores terão overall entre 60 e 65.</p></div>
+      <button class="primary-btn modal-submit" type="submit">FUNDAR MEU CLUBE <span>↗</span></button>
+    </form>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body></html>
