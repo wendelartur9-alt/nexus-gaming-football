@@ -21,7 +21,7 @@ function makeRivalDivisionTable(divisionIndex){
  const suffix=DIVISIONS[divisionIndex].replace(" DIVISÃO","");
  const names=TEAM_NAMES.slice(0,29).map(name=>name+" · "+suffix);names.push("Clube Regional · "+suffix);
  return names.map(name=>{
-  const wins=5+Math.floor(Math.random()*19),draws=Math.floor(Math.random()*8),played=29,losses=played-wins-draws;
+  const wins=5+Math.floor(Math.random()*19),draws=Math.floor(Math.random()*(30-wins)),played=29,losses=played-wins-draws;
   return{name,isUser:false,played,wins,draws,losses,gf:20+Math.floor(Math.random()*51),ga:20+Math.floor(Math.random()*51),points:wins*3+draws};
  });
 }
