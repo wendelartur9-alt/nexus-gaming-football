@@ -16,6 +16,16 @@ function makeLeagueTeams(clubName){
  const names=TEAM_NAMES.filter(name=>name!==clubName).slice(0,29);while(names.length<29)names.push("Clube Regional "+(names.length+1));
  return [{name:clubName,isUser:true,power:0,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,points:0},...names.map((name,i)=>({name,isUser:false,power:58+(i*7%15),played:0,wins:0,draws:0,losses:0,gf:0,ga:0,points:0}))];
 }
+
+function makeRivalDivisionTable(divisionIndex){
+ const suffix=DIVISIONS[divisionIndex].replace(" DIVISÃO","");
+ const names=TEAM_NAMES.slice(0,29).map(name=>name+" · "+suffix);names.push("Clube Regional · "+suffix);
+ return names.map(name=>{
+  const wins=5+Math.floor(Math.random()*19),draws=Math.floor(Math.random()*8),played=29,losses=played-wins-draws;
+  return{name,isUser:false,played,wins,draws,losses,gf:20+Math.floor(Math.random()*51),ga:20+Math.floor(Math.random()*51),points:wins*3+draws};
+ });
+}
+function makeRivalDivisionTables(activeIndex){return Array.from({length:10},(_,index)=>index===activeIndex?null:makeRivalDivisionTable(index));}
 function makeSchedule(){
  let order=Array.from({length:30},(_,i)=>i),schedule=[];
  for(let round=0;round<29;round++){
@@ -43,9 +53,11 @@ function finishLeagueSeason(){
  const table=sortLeague(career.leagueTeams),position=table.findIndex(team=>team.isUser)+1;
  let message="Temporada encerrada: "+position+"º lugar.";
  const current=career.divisionIndex;
- const fourthPoints=Array.from({length:9},()=>25+Math.floor(Math.random()*40));
- const cutoff=[...fourthPoints,table[3]?.points||0].sort((a,b)=>b-a)[5];
- career.championsQualified=position<=3||(position===4&&(table[3]?.points||0)>=cutoff);
+ const allTables=Array.from({length:10},(_,index)=>index===current?career.leagueTeams:(career.rivalTables?.[index]||makeRivalDivisionTable(index)));
+ const automatic=allTables.flatMap((divisionTable,index)=>sortLeague(divisionTable).slice(0,3).map(team=>({...team,division:DIVISIONS[index]})));
+ const fourthPlaces=allTables.map((divisionTable,index)=>({...sortLeague(divisionTable)[3],division:DIVISIONS[index]})).sort((a,b)=>b.points-a.points||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf).slice(0,6);
+ career.championsParticipants=[...automatic,...fourthPlaces];
+ career.championsQualified=career.championsParticipants.some(team=>team.isUser);
  if(position<=3){
   career.medals=career.medals||{gold:0,silver:0,bronze:0};
   if(position===1){career.medals.gold++;career.trophies=(career.trophies||0)+1;}
@@ -60,7 +72,7 @@ function finishLeagueSeason(){
  }else if(position>=28&&current>0){
   career.divisionIndex=current-1;message+=" Rebaixado para "+divisionName()+".";
  }else message+=" Você permanece em "+divisionName()+".";
- career.season++;career.round=1;career.leagueTeams=makeLeagueTeams(career.clubName);career.schedule=makeSchedule();setNextOpponent();
+ career.season++;career.round=1;career.leagueTeams=makeLeagueTeams(career.clubName);career.schedule=makeSchedule();career.rivalTables=makeRivalDivisionTables(career.divisionIndex);setNextOpponent();
  return message;
 }
 function recordLeagueRound(userFor,userAgainst){
@@ -117,6 +129,7 @@ function normaliseCareer(){
  career.squad=Array.isArray(career.squad)?career.squad:[];career.squad.forEach(player=>{player.baseOverall=Number.isFinite(player.baseOverall)?player.baseOverall:player.overall;player.upgrades={technical:0,physical:0,tactical:0,...player.upgrades};});
  if(!Array.isArray(career.leagueTeams)||career.leagueTeams.length!==30)career.leagueTeams=makeLeagueTeams(career.clubName);
  career.leagueTeams[0].name=career.clubName;career.leagueTeams[0].isUser=true;
+ if(!Array.isArray(career.rivalTables)||career.rivalTables.length!==10)career.rivalTables=makeRivalDivisionTables(career.divisionIndex);
  if(!Array.isArray(career.schedule)||career.schedule.length!==29)career.schedule=makeSchedule();
  career.round=Number.isFinite(career.round)?Math.max(1,Math.min(29,career.round)):1;setNextOpponent();
  career.market=Array.isArray(career.market)&&career.market.length===8?career.market:createMarket();
@@ -151,7 +164,7 @@ function renderCareer(){
  $("#clubNameHeading").textContent=career.clubName;$("#clubSummaryName").textContent=career.clubName;$("#clubSummaryMeta").textContent="Temporada "+String(career.season).padStart(2,"0")+" · "+divisionName()+" · Capitão: "+career.captain;
  $("#captainBadge").textContent="CAPITÃO ÉPICO · "+career.captain;$("#homeTeamName").textContent=career.clubName;$("#homeCrest").textContent=career.clubName.slice(0,1).toUpperCase();
  $("#roundNumber").textContent=String(career.round).padStart(2,"0");$("#teamPower").textContent=getTeamPower();$("#opponentName").textContent=career.nextOpponent||opponentNames[(career.round-1)%opponentNames.length];$("#opponentPower").textContent=career.opponentPower||62;$("#divisionPill").textContent=divisionName();
- renderSquad();renderHistory();renderMarket();renderLeagueTable();updateCompetitionSelect();[...divisionTrack.children].forEach((item,index)=>item.classList.toggle("current",index===career.divisionIndex));$("#championsStatus").textContent=career.championsQualified?"VAGA GARANTIDA":"36 CLUBES · 8 JOGOS";$("#championsSummary").textContent=career.championsQualified?"Seu clube garantiu vaga na Champions League.":"Classifique-se entre os 3 primeiros ou conquiste uma vaga de melhor 4º lugar.";$("#legendStatus").textContent=career.legendMarketUnlocked?"LENDAS DESBLOQUEADAS":"DESBLOQUEIO SÉRIE A";
+ renderSquad();renderHistory();renderMarket();renderLeagueTable();updateCompetitionSelect();[...divisionTrack.children].forEach((item,index)=>item.classList.toggle("current",index===career.divisionIndex));$("#championsStatus").textContent=career.championsQualified?"VAGA GARANTIDA":"36 CLUBES · 8 JOGOS";$("#championsSummary").textContent=career.championsQualified?"Seu clube está entre os 36 classificados para a Champions League.":"Classifique-se entre os 3 primeiros ou fique entre os 6 melhores quartos colocados das dez divisões.";$("#legendStatus").textContent=career.legendMarketUnlocked?"LENDAS DESBLOQUEADAS":"DESBLOQUEIO SÉRIE A";
  if(career.lastMatch){const last=career.lastMatch;const result=$("#matchResult");result.hidden=false;result.className="match-result "+last.outcome;result.innerHTML=`<strong>${last.goalsFor} × ${last.goalsAgainst} · ${last.label}</strong><p>Recompensa: +${last.coins} moedas e +${last.gems} diamantes. Mercado renovado!</p>`;}else{$("#matchResult").hidden=true;}
 }
 
@@ -259,7 +272,7 @@ $("#careerForm").addEventListener("submit",event=>{
  event.preventDefault();const name=$("#clubNameInput").value.trim();if(name.length<3){showToast("O nome do clube precisa ter pelo menos 3 caracteres.");return;}
  if($("#careerForm").dataset.edit==="true"){career.clubName=name;if(career.leagueTeams?.[0])career.leagueTeams[0].name=name;saveCareer();renderCareer();closeModal();showToast("Nome do clube atualizado!");return;}
  const captain=new FormData(event.currentTarget).get("captain")||"Kai Nakamura";
- career={clubName:name,captain,season:1,divisionIndex:0,coins:500,gems:100,squad:createStarterSquad(captain),stats:{played:0,wins:0,draws:0,losses:0},medals:{gold:0,silver:0,bronze:0},trophies:0,round:1,leagueTeams:makeLeagueTeams(name),schedule:makeSchedule(),history:[],market:[],nextOpponent:"",opponentPower:62,legendMarketUnlocked:false,championsQualified:false,createdAt:new Date().toISOString()};
+ career={clubName:name,captain,season:1,divisionIndex:0,coins:500,gems:100,squad:createStarterSquad(captain),stats:{played:0,wins:0,draws:0,losses:0},medals:{gold:0,silver:0,bronze:0},trophies:0,round:1,leagueTeams:makeLeagueTeams(name),rivalTables:makeRivalDivisionTables(0),schedule:makeSchedule(),history:[],market:[],nextOpponent:"",opponentPower:62,legendMarketUnlocked:false,championsQualified:false,createdAt:new Date().toISOString()};
  setNextOpponent();career.market=createMarket();saveCareer();renderCareer();closeModal();showToast("Clube fundado! Sua carreira começou.");
 });
 $("#editClub").addEventListener("click",()=>openModal(true));
