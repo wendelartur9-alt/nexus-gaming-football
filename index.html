@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="Nexus Gaming Football — construa seu clube e conquiste o mundo.">
+  <title>NEXUS GAMING FOOTBALL</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Nexus Gaming Football início"><span class="brand-mark">N</span><span>NEXUS <b>FOOTBALL</b></span></a>
+      <div class="side-label">MENU PRINCIPAL</div>
+      <nav class="nav">
+        <a class="nav-link active" href="#inicio"><span>◈</span> Visão geral</a>
+        <a class="nav-link" href="#elenco"><span>♙</span> Meu elenco</a>
+        <a class="nav-link" href="#competicoes"><span>♜</span> Competições</a>
+        <a class="nav-link" href="#mercado"><span>⇄</span> Transferências</a>
+        <a class="nav-link" href="#evolucao"><span>✦</span> Evolução</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="online-dot"></div><span>CARREIRA LOCAL</span><small>PROTÓTIPO 0.1</small></div>
+    </aside>
+
+    <main class="main-content" id="inicio">
+      <header class="topbar">
+        <div><span class="eyebrow">MODO CARREIRA</span><h1>Centro do clube</h1></div>
+        <div class="wallet"><span>🪙 <b id="coins">500</b></span><span>💎 <b id="gems">100</b></span><button class="avatar" aria-label="Perfil">WG</button></div>
+      </header>
+
+      <section class="hero-panel">
+        <div class="hero-copy"><span class="season-tag">TEMPORADA 01 · DIVISÃO 10</span><h2>Seu legado<br><em>começa aqui.</em></h2><p>Construa seu elenco, vença partidas e leve seu clube até o topo do futebol mundial.</p><button class="primary-btn" id="startCareer">INICIAR JORNADA <span>↗</span></button></div>
+        <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-ball">⚽</div><div class="hero-glow"></div><span class="hero-word">NEXUS</span></div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card"><span>DIVISÃO ATUAL</span><strong>10ª</strong><small>Rumo à elite</small></article>
+        <article class="stat-card"><span>PARTIDAS</span><strong id="played">0</strong><small>Na temporada</small></article>
+        <article class="stat-card"><span>VITÓRIAS</span><strong id="wins">0</strong><small class="positive">Continue assim</small></article>
+        <article class="stat-card"><span>TAÇAS</span><strong id="trophies">0</strong><small>Seu histórico</small></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel" id="competicoes">
+          <div class="section-heading"><div><span class="eyebrow">CAMINHO ATÉ A GLÓRIA</span><h3>Champions League</h3></div><span class="format-pill">36 CLUBES</span></div>
+          <div class="champions-banner"><div class="starball">✦</div><div><b>Uma liga. 36 clubes. Um campeão.</b><p>8 jogos por clube · 4 em casa · 4 fora</p></div></div>
+          <div class="qualification-list"><div><span class="rank direct">01–08</span><div><b>Oitavas de final</b><small>Classificação direta</small></div><strong>8</strong></div><div><span class="rank playoff">09–24</span><div><b>Playoffs</b><small>Disputa por vaga nas oitavas</small></div><strong>16</strong></div><div><span class="rank out">25–36</span><div><b>Eliminados</b><small>Fim da campanha continental</small></div><strong>12</strong></div></div>
+          <p class="fine-print">Formato inspirado na fase de liga oficial da UEFA Champions League 2026/27.</p>
+        </article>
+
+        <article class="panel legend-panel" id="elenco">
+          <div class="section-heading"><div><span class="eyebrow">CARTA ESPECIAL</span><h3>As Lendas</h3></div><span class="locked">DESBLOQUEIO SÉRIE A</span></div>
+          <div class="legend-card">
+            <div class="card-top"><span>ÍDOLO</span><span>★ NEXUS</span></div>
+            <div class="card-rating"><strong>96</strong><span>GER</span></div>
+            <div class="card-player"><div class="player-silhouette"><span>✦</span></div></div>
+            <div class="card-name">THE LEGEND</div>
+            <div class="card-role">CAM · LENDÁRIO DA HISTÓRIA</div>
+            <div class="card-bottom"><span>90–99 GER</span><span>LEGEND SERIES</span></div>
+          </div>
+          <p class="fine-print">As cartas de Lenda serão liberadas após conquistar a Série A. Cada Lenda será um jogador aposentado e terá atributos próprios.</p>
+        </article>
+      </section>
+
+      <section class="panel division-panel">
+        <div class="section-heading"><div><span class="eyebrow">ESTRUTURA DO FUTEBOL NEXUS</span><h3>As 10 divisões</h3></div><span class="format-pill">300 CLUBES</span></div>
+        <div class="division-track" id="divisionTrack"></div>
+        <p class="fine-print">Classificação continental: os 3 primeiros de cada divisão garantem 30 vagas; as outras 6 ficam com os melhores quartos colocados entre todas as divisões.</p>
+      </section>
+      <footer> NEXUS GAMING FOOTBALL <span>·</span> PROTÓTIPO EM DESENVOLVIMENTO</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body>
+</html>
