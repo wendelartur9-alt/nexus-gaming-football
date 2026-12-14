@@ -86,11 +86,12 @@ function renderLeagueTable(){
 }
 function makeMarketPlayer(index,typeOverride){
  let type=typeOverride||"common",rarity="COMMON",overall=55+Math.floor(Math.random()*15);
- if(type==="epic"){rarity="EPIC";overall=85+Math.floor(Math.random()*6);}
+ if(type==="legend"){rarity="LEGEND";overall=90+Math.floor(Math.random()*10);}
+ else if(type==="epic"){rarity="EPIC";overall=85+Math.floor(Math.random()*6);}
  else if(type==="legendary"){rarity="LEGENDARY";overall=80+Math.floor(Math.random()*6);}
  else if(type==="rare"){rarity="RARE";overall=70+Math.floor(Math.random()*10);}
  const name=randomItem(firstNames)+" "+randomItem(lastNames),position=randomItem(positions);
- const price=type==="epic"?470+Math.floor(Math.random()*180):type==="legendary"?360+Math.floor(Math.random()*120):type==="rare"?240+Math.floor(Math.random()*100):130+Math.floor(Math.random()*100);
+ const price=type==="legend"?1200+Math.floor(Math.random()*301):type==="epic"?470+Math.floor(Math.random()*180):type==="legendary"?360+Math.floor(Math.random()*120):type==="rare"?240+Math.floor(Math.random()*100):130+Math.floor(Math.random()*100);
  return{id:"market-"+Date.now()+"-"+index+"-"+Math.floor(Math.random()*100000),name,position,overall,rarity,type,price};
 }
 function createMarket(){
@@ -101,6 +102,7 @@ function createMarket(){
  else if(division===6){tiers=["common","common","common","common","rare","rare","rare","legendary"];}
  else if(division===7||division===8){tiers=["common","common","common","rare","rare","rare","legendary","legendary"];}
  else{tiers=["common","common","common","rare","rare","legendary","legendary","epic"];}
+ if(career?.legendMarketUnlocked)tiers[0]="legend";
  for(let i=tiers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiers[i],tiers[j]]=[tiers[j],tiers[i]];}
  return tiers.map((tier,index)=>makeMarketPlayer(index,tier));
 }
@@ -184,7 +186,9 @@ function modeOpponent(mode){
  if(mode==="league")return career.nextOpponent;
  const state=tournamentState(mode),list=tournamentOpponents[mode];
  if((mode==="champions"&&state.stage==="league")||(mode==="worldCup"&&state.stage==="groups"))return list[state.played%list.length];
- return ({playoffs:"RB Leipzig",round16:"Liverpool",quarterfinal:"Juventus",semifinal:"Chelsea",final:"Boca Juniors"})[state.stage]||({quarterfinal:"Al Ahly",semifinal:"Flamengo",final:"Real Madrid"})[state.stage]||({round16:"Holanda",quarterfinal:"Inglaterra",semifinal:"Alemanha",final:"Brasil"})[state.stage]||"Rival Internacional";
+ if(mode==="clubWorldCup")return ({quarterfinal:"Al Ahly",semifinal:"Flamengo",final:"Real Madrid"})[state.stage]||"Rival Internacional";
+ if(mode==="worldCup")return ({round16:"Holanda",quarterfinal:"Inglaterra",semifinal:"Alemanha",final:"Brasil"})[state.stage]||"Rival Internacional";
+ return ({playoffs:"RB Leipzig",round16:"Liverpool",quarterfinal:"Juventus",semifinal:"Chelsea",final:"Boca Juniors"})[state.stage]||"Rival Internacional";
 }
 function updateCompetitionSelect(){
  const select=$("#matchCompetition");if(!select)return;
@@ -284,6 +288,7 @@ function awardSetPiece(type,team,x,y){game.setPiece={type,team,x:Math.max(.035,M
 function restartSetPiece(){if(!game.setPiece)return;const {type,team,x,y}=game.setPiece;game.setPiece=null;game.ball={x,y,vx:0,vy:0,owner:team,cooldown:0};game.lastTouch=team;if(team==="home"){game.player.x=Math.max(.04,Math.min(.93,x-.025));game.player.y=y;game.ball.x=game.player.x+.025;}else{const nearest=game.rivals.reduce((best,p)=>Math.hypot(p.x-x,p.y-y)<Math.hypot(best.x-x,best.y-y)?p:best,game.rivals[0]);nearest.x=x;nearest.y=y;}gameMessage((type==="throw"?"Cobrança de lateral":type==="corner"?"Cobrança de escanteio":"Cobrança de tiro de meta")+"! A partida continua.");updateGameHud();}
 function nearestTeammate(){return game.teammates.reduce((best,p)=>Math.hypot(p.x-game.player.x,p.y-game.player.y)<Math.hypot(best.x-game.player.x,best.y-game.player.y)?p:best,game.teammates[0]);}
 function passBall(){if(!game.active||game.finished)return;if(game.setPiece){restartSetPiece();return;}if(game.ball.owner!=="home"){gameMessage("Seu time precisa recuperar a bola para passar.");return;}const target=nearestTeammate();const dx=target.x-game.ball.x,dy=target.y-game.ball.y;game.lastTouch="home";game.ball.owner="free";game.ball.vx=dx*2.1;game.ball.vy=dy*2.1;game.ball.cooldown=.25;game.pendingReceiver=target;gameMessage("Passe! A bola segue para um companheiro.");}
+function attemptTackle(){if(!game.active||game.finished)return;if(game.ball.owner!=="away"){gameMessage("O adversário não está com a bola.");return;}const distance=Math.hypot(game.ball.x-game.player.x,game.ball.y-game.player.y);if(distance<.14){game.ball.owner="home";game.lastTouch="home";game.ball.x=game.player.x+.025;game.ball.y=game.player.y;gameMessage("DESARME! Você recuperou a posse.");}else gameMessage("Chegue mais perto do adversário para tentar o desarme.");}
 function shootBall(){if(!game.active||game.finished)return;if(game.setPiece){restartSetPiece();return;}if(game.ball.owner!=="home"){gameMessage("Recupere a posse antes de finalizar.");return;}game.lastTouch="home";game.ball.owner="free";game.ball.vx=3.25;game.ball.vy=(.5-game.ball.y)*1.7;game.ball.cooldown=.65;game.pendingReceiver=null;gameMessage("CHUTE! A bola vai em direção ao gol.");}
 function finishInteractiveMatch(){if(game.finished)return;game.finished=true;game.active=false;$("#gameOverlay").hidden=false;$("#gameOverlay").querySelector("b").textContent="FIM DE JOGO";$("#gameOverlay").querySelector("span").textContent="Placar final: "+game.scoreHome+" — "+game.scoreAway;$("#startGame").textContent="JOGAR NOVAMENTE";gameMessage("Apito final! Placar "+game.scoreHome+" a "+game.scoreAway+".");resolveMatch(game.scoreHome,game.scoreAway);updateGameHud();}
 function tickGame(now){if(!game.active)return;const dt=Math.min((now-game.lastFrame)/1000,.04);game.lastFrame=now;game.elapsed+=dt;
@@ -292,9 +297,9 @@ function tickGame(now){if(!game.active)return;const dt=Math.min((now-game.lastFr
  else if(game.ball.owner==="free"){game.ball.x+=game.ball.vx*dt;game.ball.y+=game.ball.vy*dt;game.ball.vx*=.985;game.ball.vy*=.985;if(game.ball.cooldown>0)game.ball.cooldown-=dt;if(game.ball.cooldown<=0){const receiver=game.pendingReceiver;if(receiver&&Math.hypot(game.ball.x-receiver.x,game.ball.y-receiver.y)<.035){game.player=receiver;game.pendingReceiver=null;game.ball.owner="home";gameMessage("Passe recebido! Agora você controla este jogador.");}else if(Math.hypot(game.ball.x-game.player.x,game.ball.y-game.player.y)<.035){game.ball.owner="home";gameMessage("Você dominou a bola!");}else{const rival=game.rivals.find(p=>Math.hypot(game.ball.x-p.x,game.ball.y-p.y)<.035);if(rival){game.ball.owner="away";game.pendingReceiver=null;gameMessage("O adversário recuperou a bola!");}}}}
  else if(game.ball.owner==="away"){game.lastTouch="away";if(Math.hypot(game.ball.x-game.player.x,game.ball.y-game.player.y)<.055){game.ball.owner="home";game.lastTouch="home";gameMessage("Desarme perfeito! Você recuperou a bola.");}game.ball.vx=-.18;game.ball.x-=.18*dt;game.ball.y+=((.5-game.ball.y)*.65)*dt;const nearest=game.rivals.reduce((best,p)=>Math.hypot(p.x-game.ball.x,p.y-game.ball.y)<Math.hypot(best.x-game.ball.x,best.y-game.ball.y)?p:best,game.rivals[0]);nearest.x+=(game.ball.x-nearest.x)*Math.min(1,dt*2);nearest.y+=(game.ball.y-nearest.y)*Math.min(1,dt*2);}
  game.rivals.forEach((p,i)=>{if(game.ball.owner!=="away"&&i<3){p.x+=(game.ball.x-p.x)*Math.min(1,dt*.55);p.y+=(game.ball.y-p.y)*Math.min(1,dt*.55);}else if(game.ball.owner==="home"){p.x+=(game.player.x+.13-p.x)*Math.min(1,dt*.22);}});
- game.teammates.forEach((p,i)=>{p.x+=(Math.min(.9,.34+i*.13)-p.x)*Math.min(1,dt*.3);});game.goalkeepers.away.y+=(Math.max(.39,Math.min(.61,game.ball.y))-game.goalkeepers.away.y)*Math.min(1,dt*2.4);game.goalkeepers.home.y+=(Math.max(.39,Math.min(.61,game.ball.y))-game.goalkeepers.home.y)*Math.min(1,dt*2.4);
+ game.teammates.forEach((p,i)=>{p.x+=(Math.min(.9,.34+i*.13)-p.x)*Math.min(1,dt*.3);});game.goalkeepers.away.y+=(Math.max(.32,Math.min(.68,game.ball.y))-game.goalkeepers.away.y)*Math.min(1,dt*.65);game.goalkeepers.home.y+=(Math.max(.32,Math.min(.68,game.ball.y))-game.goalkeepers.home.y)*Math.min(1,dt*.65);
  if((game.ball.owner==="free"||game.ball.owner==="away")&&!game.setPiece){
-  if(game.ball.x>.92&&game.ball.vx>0&&Math.abs(game.ball.y-game.goalkeepers.away.y)<.075){game.ball.x=.91;game.ball.y=game.goalkeepers.away.y;game.ball.vx=-.35;game.ball.vy=(Math.random()-.5)*.45;game.ball.owner="free";game.ball.cooldown=.2;game.lastTouch="away";gameMessage("DEFESA DO GOLEIRO! A bola foi espalmada.");}else if(game.ball.x<.08&&game.ball.vx<0&&Math.abs(game.ball.y-game.goalkeepers.home.y)<.075){game.ball.x=.09;game.ball.y=game.goalkeepers.home.y;game.ball.vx=.35;game.ball.vy=(Math.random()-.5)*.45;game.ball.owner="free";game.ball.cooldown=.2;game.lastTouch="home";gameMessage("DEFESA DO SEU GOLEIRO!");}else if(game.ball.x>.985&&game.ball.y>.37&&game.ball.y<.63){game.scoreHome++;gameMessage("GOOOOOOL! Nexus marcou!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};game.lastTouch="home";}
+  if(game.ball.x>.92&&game.ball.vx>0&&Math.abs(game.ball.y-game.goalkeepers.away.y)<.045){game.ball.x=.91;game.ball.y=game.goalkeepers.away.y;game.ball.vx=-.35;game.ball.vy=(Math.random()-.5)*.45;game.ball.owner="free";game.ball.cooldown=.2;game.lastTouch="away";gameMessage("DEFESA DO GOLEIRO! A bola foi espalmada.");}else if(game.ball.x<.08&&game.ball.vx<0&&Math.abs(game.ball.y-game.goalkeepers.home.y)<.045){game.ball.x=.09;game.ball.y=game.goalkeepers.home.y;game.ball.vx=.35;game.ball.vy=(Math.random()-.5)*.45;game.ball.owner="free";game.ball.cooldown=.2;game.lastTouch="home";gameMessage("DEFESA DO SEU GOLEIRO!");}else if(game.ball.x>.985&&game.ball.y>.37&&game.ball.y<.63){game.scoreHome++;gameMessage("GOOOOOOL! Nexus marcou!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};game.lastTouch="home";}
   else if(game.ball.x<.015&&game.ball.y>.37&&game.ball.y<.63){game.scoreAway++;gameMessage("Gol do adversário. Vamos buscar!");game.ball={x:.5,y:.5,vx:0,vy:0,owner:"free",cooldown:1};game.lastTouch="away";}
   else if(game.ball.y<.025||game.ball.y>.975){awardSetPiece("throw",game.lastTouch==="home"?"away":"home",game.ball.x,game.ball.y<.5?.055:.945);}
   else if(game.ball.x<.015){const type=game.lastTouch==="away"?"goalKick":"corner";awardSetPiece(type,type==="corner"?"away":"home",.055,type==="goalKick"?.5:game.ball.y<.5?.055:.945);}
@@ -302,8 +307,8 @@ function tickGame(now){if(!game.active)return;const dt=Math.min((now-game.lastFr
  }
  updateGameHud();drawGame();if(game.elapsed>=game.duration)finishInteractiveMatch();else requestAnimationFrame(tickGame);}
 function startInteractiveMatch(){if(!career){showToast("Crie seu clube antes de jogar.");return;}if(game.active)return;game.matchMode=$("#matchCompetition").value||"league";if(!modeAvailable(game.matchMode)){showToast("Esta competição ainda não está disponível.");return;}resetGame();game.active=true;game.lastFrame=performance.now();$("#gameOverlay").hidden=true;gameMessage("Partida iniciada! Você controla o atleta destacado.");requestAnimationFrame(tickGame);}
-$("#startGame").addEventListener("click",startInteractiveMatch);$("#passButton").addEventListener("click",passBall);$("#shootButton").addEventListener("click",shootBall);$("#matchCompetition").addEventListener("change",refreshMatchModeDisplay);
-document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();game.keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.code==="Space"){e.preventDefault();passBall();}if(e.key.toLowerCase()==="j")shootBall();});
+$("#startGame").addEventListener("click",startInteractiveMatch);$("#passButton").addEventListener("click",passBall);$("#shootButton").addEventListener("click",shootBall);$("#tackleButton").addEventListener("click",attemptTackle);$("#matchCompetition").addEventListener("change",refreshMatchModeDisplay);
+document.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();game.keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.code==="Space"){e.preventDefault();passBall();}if(e.key.toLowerCase()==="j")shootBall();if(e.key.toLowerCase()==="e")attemptTackle();});
 document.addEventListener("keyup",e=>{game.keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});
 document.querySelectorAll("[data-dir]").forEach(button=>{const dir=button.dataset.dir;button.addEventListener("pointerdown",e=>{e.preventDefault();game.touch[dir]=true;});["pointerup","pointerleave","pointercancel"].forEach(type=>button.addEventListener(type,()=>game.touch[dir]=false));});
 window.addEventListener("resize",gameSize);gameSize();updateGameHud();
