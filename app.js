@@ -11,10 +11,10 @@ function buildDivisionTables(){
       name:`Clube ${String(i+1).padStart(2,"0")}`,
       division,
       divisionIndex,
-      position:i+1,
       points:Math.floor(Math.random()*70),
       goalDifference:Math.floor(Math.random()*35)-10
-    }))
+    })).sort((a,b)=>b.points-a.points || b.goalDifference-a.goalDifference)
+      .map((team,index)=>({...team,position:index+1}))
   }));
 }
 
