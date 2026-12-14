@@ -257,7 +257,7 @@ $("#startCareer").addEventListener("click",()=>career?$("#clubPanel").scrollInto
 $("#closeModal").addEventListener("click",closeModal);$("#careerModal").addEventListener("click",event=>{if(event.target===$("#careerModal"))closeModal();});
 $("#careerForm").addEventListener("submit",event=>{
  event.preventDefault();const name=$("#clubNameInput").value.trim();if(name.length<3){showToast("O nome do clube precisa ter pelo menos 3 caracteres.");return;}
- if($("#careerForm").dataset.edit==="true"){career.clubName=name;saveCareer();renderCareer();closeModal();showToast("Nome do clube atualizado!");return;}
+ if($("#careerForm").dataset.edit==="true"){career.clubName=name;if(career.leagueTeams?.[0])career.leagueTeams[0].name=name;saveCareer();renderCareer();closeModal();showToast("Nome do clube atualizado!");return;}
  const captain=new FormData(event.currentTarget).get("captain")||"Kai Nakamura";
  career={clubName:name,captain,season:1,divisionIndex:0,coins:500,gems:100,squad:createStarterSquad(captain),stats:{played:0,wins:0,draws:0,losses:0},medals:{gold:0,silver:0,bronze:0},trophies:0,round:1,leagueTeams:makeLeagueTeams(name),schedule:makeSchedule(),history:[],market:[],nextOpponent:"",opponentPower:62,legendMarketUnlocked:false,championsQualified:false,createdAt:new Date().toISOString()};
  setNextOpponent();career.market=createMarket();saveCareer();renderCareer();closeModal();showToast("Clube fundado! Sua carreira começou.");
