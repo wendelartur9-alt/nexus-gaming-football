@@ -48,6 +48,13 @@
         <div class="section-heading"><div><span class="eyebrow">DIA DE JOGO</span><h3>Próxima partida</h3></div><span class="format-pill">10ª DIVISÃO</span></div>
         <div class="match-versus"><div class="match-team"><div class="match-crest" id="homeCrest">N</div><b id="homeTeamName">Seu clube</b><small>MANDANTE</small></div><div class="match-center"><span>VS</span><small>RODADA <b id="roundNumber">01</b></small></div><div class="match-team"><div class="match-crest opponent">FC</div><b id="opponentName">Atlético Vale</b><small>VISITANTE</small></div></div>
         <div class="match-power"><span>FORÇA DO ELENCO <b id="teamPower">0</b></span><span>FORÇA ADVERSÁRIA <b id="opponentPower">62</b></span></div>
+        <div class="live-pitch" id="livePitch" aria-label="Campo de futebol animado">
+          <div class="pitch-lines"><span class="half-line"></span><span class="center-circle"></span><span class="goal goal-left"></span><span class="goal goal-right"></span></div>
+          <div class="pitch-player p1"></div><div class="pitch-player p2"></div><div class="pitch-player p3"></div><div class="pitch-player p4"></div><div class="pitch-player p5"></div><div class="pitch-player p6"></div>
+          <div class="pitch-player rival r1"></div><div class="pitch-player rival r2"></div><div class="pitch-player rival r3"></div><div class="pitch-player rival r4"></div><div class="pitch-player rival r5"></div><div class="pitch-player rival r6"></div>
+          <div class="match-ball" id="matchBall">⚽</div><div class="pitch-event" id="pitchEvent">Aguardando o apito inicial</div><div class="pitch-score" id="pitchScore">0 — 0</div>
+        </div>
+        <div class="match-timeline" id="matchTimeline"><span>90:00</span> As jogadas da partida aparecerão aqui.</div>
         <button class="primary-btn play-match-btn" id="playMatch">JOGAR PARTIDA <span>⚽</span></button>
         <div class="match-result" id="matchResult" hidden></div>
       </article>
@@ -62,6 +69,17 @@
       <p class="market-description">Contrate reforços usando moedas. O mercado apresenta oito opções e é renovado automaticamente depois de cada partida.</p>
       <div class="market-grid" id="marketGrid"><p class="empty-state">Crie seu clube para abrir o mercado.</p></div>
     </section>
+    <section class="panel training-panel" id="evolucao">
+      <div class="section-heading"><div><span class="eyebrow">CENTRO DE TREINAMENTO</span><h3>Evolução dos jogadores</h3></div><span class="format-pill">LIMITE +10 OVERALL</span></div>
+      <p class="market-description">Escolha uma especialidade e contrate uma sessão. Os treinadores selecionam jogadores elegíveis aleatoriamente.</p>
+      <div class="training-specialties"><button class="specialty-btn active" data-specialty="technical">⚽ TÉCNICO</button><button class="specialty-btn" data-specialty="physical">💪 FÍSICO</button><button class="specialty-btn" data-specialty="tactical">♟ TÁTICO</button></div>
+      <div class="coach-grid">
+        <article class="coach-card"><span class="coach-rarity">COMMON</span><b>Treinador comum</b><p>Melhora 1 jogador aleatório.</p><strong>💎 25</strong><button data-coach="common">CONTRATAR SESSÃO</button></article>
+        <article class="coach-card rare"><span class="coach-rarity">RARE</span><b>Treinador raro</b><p>Melhora 2 jogadores aleatórios.</p><strong>💎 50</strong><button data-coach="rare">CONTRATAR SESSÃO</button></article>
+        <article class="coach-card legendary"><span class="coach-rarity">LEGENDARY</span><b>Treinador lendário</b><p>Melhora 3 jogadores aleatórios.</p><strong>💎 100</strong><button data-coach="legendary">CONTRATAR SESSÃO</button></article>
+      </div>
+      <div class="training-roster" id="trainingRoster"><p class="empty-state">Crie seu clube para treinar jogadores.</p></div><p class="fine-print" id="trainingFeedback">Cada jogador pode receber até 10 pontos de evolução no total.</p>
+    </section>
     <section class="content-grid">
       <article class="panel" id="competicoes">
         <div class="section-heading"><div><span class="eyebrow">CAMINHO ATÉ A GLÓRIA</span><h3>Champions League</h3></div><span class="format-pill">36 CLUBES</span></div>
@@ -69,7 +87,7 @@
         <div class="qualification-list"><div><span class="rank direct">01–08</span><div><b>Oitavas de final</b><small>Classificação direta</small></div><strong>8</strong></div><div><span class="rank playoff">09–24</span><div><b>Playoffs</b><small>Disputa por vaga nas oitavas</small></div><strong>16</strong></div><div><span class="rank out">25–36</span><div><b>Eliminados</b><small>Fim da campanha continental</small></div><strong>12</strong></div></div>
         <p class="fine-print">Formato inspirado na fase de liga oficial da UEFA Champions League 2026/27.</p>
       </article>
-      <article class="panel legend-panel" id="evolucao">
+      <article class="panel legend-panel" id="lendas">
         <div class="section-heading"><div><span class="eyebrow">CARTA ESPECIAL</span><h3>As Lendas</h3></div><span class="locked">DESBLOQUEIO SÉRIE A</span></div>
         <div class="legend-card"><img class="legend-art" src="assets/legend-card.svg" alt="Carta conceitual de Lenda, overall 96"></div>
         <p class="fine-print">Lendas são jogadores aposentados, com overall entre 90 e 99. Elas serão desbloqueadas após conquistar a Série A.</p>
