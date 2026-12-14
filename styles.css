@@ -38,3 +38,5 @@
 @media(max-width:560px){.profile-modal{padding:24px 16px}.profile-stats{grid-template-columns:repeat(2,1fr)}}
 
 .match-mode{display:grid;gap:6px;margin:12px 0}.match-mode label{font-size:8px;font-weight:900;letter-spacing:1px;color:#8fa9be}.match-mode select{width:100%;padding:10px 12px;border:1px solid #31516a;border-radius:6px;background:#0b1c2c;color:#eaf5ff;font:700 11px Arial,sans-serif}.match-mode small{font-size:9px;color:#8da6bb}
+
+.market-player.legend{border-color:#f0cb75;background:linear-gradient(145deg,#514020,#171c29);box-shadow:inset 0 0 20px #d6a84218}.market-player.legend .market-overall,.market-player.legend .market-rarity{color:#ffe19a}
